@@ -192,6 +192,13 @@ table.wt th.son::after{content:" \25BE"}table.wt th.son.asc::after{content:" \25
 .wbtn{background:transparent;color:var(--ac);border:1px solid var(--bd);min-height:32px;padding:0 9px;font-size:13px;margin-left:3px}.wbtn[data-wdel]{color:var(--mu);width:32px;padding:0}
 .wsoon td{color:var(--mu)}
 @media (max-width:640px){.mtabs button{flex:1;padding:10px 8px}}
+.wsp{flex:1}.wadd{align-items:center}
+tr.wcat td{background:var(--hd);text-align:left!important;padding:8px 10px;border-top:2px solid var(--bd);white-space:normal}
+tr.wcat b{font-size:14px}tr.wcat .wcb{float:right;white-space:nowrap}tr.wcat .wcb button{min-height:28px;padding:0 8px;margin-left:3px;font-size:12px}
+tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10px 12px;white-space:normal}
+.wnm{display:flex;align-items:center;gap:6px}.wmv{display:flex;flex-direction:column;gap:2px}.wmv button{min-height:15px;height:15px;width:24px;padding:0;font-size:9px;line-height:1;background:transparent;color:var(--mu);border:1px solid var(--bd);border-radius:4px}
+.wmv button:disabled{opacity:.3}.wnm select{font-size:12px;min-height:26px;padding:0 4px;margin-top:3px;max-width:108px;color:var(--mu)}
+@media (max-width:640px){.wsp{display:none}.wadd input{flex:1 1 140px}}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -225,8 +232,11 @@ table.wt th.son::after{content:" \25BE"}table.wt th.son.asc::after{content:" \25
 <details class="bigsec" data-big="b"><summary><h2>Recent alerts</h2><span class="mu">what has fired lately</span></summary><div class="bigbody"><div class="card"><div id="hist"></div></div></div></details>
 </div>
 <div id="tw" hidden>
-<div class="card"><div class="row head"><h2>Watchlist</h2><span class="mu" id="wcount"></span><div class="row" style="margin-left:auto"><input id="wsym" placeholder="Ticker, e.g. AMZN" style="width:160px" autocapitalize="characters" aria-label="Ticker to watch"><button id="wadd">Add</button></div></div>
-<p class="mu" style="margin:0 0 10px;font-size:13px">Stocks you do not own yet. Prices, RSI and earnings dates refresh with each scheduled run. Press <b>Save to GitHub</b> after adding or removing a ticker so the next run picks it up.</p>
+<div class="card"><div class="row head"><h2>Watchlist</h2><span class="mu" id="wcount"></span><div class="row" style="margin-left:auto"><button class="g" id="wreload">Reload</button><button id="wpull">Pull fresh data</button></div></div>
+<div id="wmsg" class="mu" style="font-size:13px;margin:0 0 10px" role="status"></div>
+<div class="row wadd"><input id="wsym" placeholder="Ticker, e.g. AMZN" style="width:150px" autocapitalize="characters" aria-label="Ticker to watch"><select id="wsel" aria-label="Category for the new stock" hidden></select><button id="wadd">Add stock</button>
+<span class="wsp"></span><input id="wcnew" placeholder="New category, e.g. Tech" style="width:190px" aria-label="New category name"><button class="g" id="wcadd">Add category</button></div>
+<p class="mu" style="margin:10px 0;font-size:13px"><b>Pull fresh data</b> saves your changes, starts a check on GitHub and loads the new prices here in about a minute (the token needs the Actions permission). <b>Reload</b> only re-reads the last run. Use the arrows to rearrange and the list under each name to change its category.</p>
 <div class="wchips" id="wchips"></div>
 <div class="wtw"><table class="wt"><thead><tr id="wh"></tr></thead><tbody id="wb"></tbody></table></div>
 <p class="mu" id="wnote" style="margin:10px 0 0;font-size:12.5px"></p></div>
@@ -465,8 +475,9 @@ async function put(path,text,msg){var r=await gh("/contents/"+path+"?ref="+encod
 if(r.ok)sha=(await r.json()).sha;else if(r.status!=404)throw new Error(await emsg(r));
 var b={message:msg,content:b64e(text),branch:G.branch};if(sha)b.sha=sha;
 var p=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify(b)});if(!p.ok)throw new Error(await emsg(p))}
+async function saveFiles(){gen();await put("alerts.yaml",$("out").value,"Update alerts from builder");await put("builder-state.json",JSON.stringify(S,null,1),"Update builder settings");snap=sig();badge()}
 async function push(){if(!rd())return;gst("Saving...");
-try{gen();await put("alerts.yaml",$("out").value,"Update alerts from builder");await put("builder-state.json",JSON.stringify(S,null,1),"Update builder settings");snap=sig();badge();
+try{await saveFiles();
 if(G.run){var d=await gh("/actions/workflows/alerts.yml/dispatches",{method:"POST",body:JSON.stringify({ref:G.branch})});
 gst(d.ok?"Saved. A check is running now.":"Saved, but could not start a run (token needs the Actions permission).")}
 else gst("Saved. Your next scheduled run will use it.")}catch(e){gst("Save failed: "+e.message)}}
@@ -492,7 +503,7 @@ var TILES=[["day","Day range",1,"Price and trading"],["wk52","52-week range",1,"
 ["beta","Beta (market sensitivity)",1,"Risk and sentiment"],["short","Short interest",0,"Risk and sentiment"],
 ["rating","Analyst rating",1,"Analysts"],["target","Analyst price target",1,"Analysts"],
 ["sma50","50-day average",1,"Technicals"],["sma200","200-day average",1,"Technicals"],["rsi","RSI(14)",1,"Technicals"]];
-function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.wl=Array.isArray(S.wl)?S.wl:[];S.fx=S.fx||"";
+function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.wl=Array.isArray(S.wl)?S.wl:[];S.wcat=Array.isArray(S.wcat)?S.wcat:[];S.wlc=S.wlc&&typeof S.wlc=="object"?S.wlc:{};S.fx=S.fx||"";
 if(!S.fees||!S.fees.length){var lg=null;S.t.forEach(function(t){var p=t.pos||{};if(!lg&&(+p.fbv||+p.fsv))lg=p});S.fees=[{id:uid(),from:"",bt:lg?lg.fbt||"flat":"flat",bv:lg?lg.fbv:"",st:lg?lg.fst||"flat":"flat",sv:lg?lg.fsv:""}]}S.t.forEach(function(t){t.ls.forEach(function(l){if(CT[l.type])CT[l.type][3].forEach(function(q){if(l.f[q[0]]===undefined)l.f[q[0]]=q[2]})})});S.t.forEach(function(t){t.pos=Object.assign(PD(),t.pos||{})})}
 function tilesUI(){var g="",o="";TILES.forEach(function(t){if(t[3]!=g){if(g)o+='</div>';g=t[3];o+='<div class="tg">'+g+'</div><div class="tgrid">'}o+='<label class="row"><input type="checkbox" data-tile="'+t[0]+'"'+(S.tiles[t[0]]?' checked':'')+'> '+esc(t[1])+'</label>'});
 $("tiles").innerHTML=o+'</div>';tcount()}
@@ -611,33 +622,70 @@ document.addEventListener("change",function(e){var d=e.target.dataset;if(d.fe&&d
 $("fxlive").onclick=function(){S.fx="";gen()};
 
 /* ---------- watchlist ---------- */
-var WF="all",WS={k:"rsi",asc:true};
-function wlRow(sym){var w=ST&&ST.watch&&ST.watch[sym],i=w&&w.info||{},p=w?w.price:null;if(p==null)return{t:sym,n:"Updates on the next run",none:1};
+var WF="all",WS={k:"my",asc:true},wBusy=false;
+function wcOf(s){var c=(S.wlc||{})[s];return c&&S.wcat.indexOf(c)>=0?c:""}
+function wlRow(sym){var w=ST&&ST.watch&&ST.watch[sym],i=w&&w.info||{},p=w?w.price:null,c=wcOf(sym);if(p==null)return{t:sym,c:c,n:"Updates on the next run",none:1};
 var hi=i.hi52,lo=i.lo52,rp=hi&&lo&&hi>lo?(p-lo)/(hi-lo):null,days=null;
 if(i.earnings){days=Math.round((new Date(i.earnings+"T00:00:00")-new Date(new Date().toDateString()))/864e5);if(days<0)days=null}
-return{t:sym,n:i.name||"",p:p,d:i.chg_pct,rsi:i.rsi14,hi:hi?(p/hi-1)*100:null,rp:rp,e:days,cur:i.currency}}
+return{t:sym,c:c,n:i.name||"",p:p,d:i.chg_pct,rsi:i.rsi14,hi:hi?(p/hi-1)*100:null,rp:rp,e:days,cur:i.currency}}
 function wlSig(w){var s=[];if(w.rsi!=null&&w.rsi<30)s.push(["buy","Oversold"]);if(w.rp!=null&&w.rp<.1)s.push(["buy","Near 52-week low"]);if(w.e!=null&&w.e<=7)s.push(["hot","Earnings in "+w.e+"d"]);if(w.rsi!=null&&w.rsi>70)s.push(["ob","Overbought"]);return s}
-var WC=[["t","Stock"],["p","Price"],["d","Today"],["rsi","RSI 14"],["hi","Vs 52-wk high"],["rp","52-wk range"],["e","Earnings"],["sg","Signals"]];
-function wlUI(){if(!$("wb"))return;var L=(S.wl||[]).map(wlRow);$("wlc").textContent=L.length?" ("+L.length+")":"";
+var WC=[["t","Stock"],["p","Price"],["d","Today"],["rsi","RSI 14"],["hi","52-week"],["e","Earnings"],["sg","Signals"]];
+function wnb(ix,dir){var c=wcOf(S.wl[ix]);for(var j=ix+dir;j>=0&&j<S.wl.length;j+=dir)if(wcOf(S.wl[j])===c)return j;return -1}
+function wlUI(){if(!$("wb"))return;var L=S.wl.map(wlRow),cats=S.wcat.length>0;$("wlc").textContent=L.length?" ("+L.length+")":"";
 var CH=[["all","All"],["os","Oversold"],["lo","Near 52-week low"],["er","Earnings within 7 days"],["ob","Overbought"]];
-$("wchips").innerHTML=CH.map(function(c){return'<button type="button" data-wf="'+c[0]+'" class="'+(WF==c[0]?"on":"")+'">'+c[1]+'</button>'}).join("");
+$("wchips").innerHTML=CH.map(function(c){return'<button type="button" data-wf="'+c[0]+'" class="'+(WF==c[0]?"on":"")+'">'+c[1]+'</button>'}).join("")+'<button type="button" data-wmy="1" class="'+(WS.k=="my"?"on":"")+'">My order</button>';
 $("wh").innerHTML=WC.map(function(c){return'<th data-ws="'+c[0]+'" class="'+(c[0]=="sg"?"sg ":"")+(WS.k==c[0]?"son"+(WS.asc?" asc":""):"")+'">'+c[1]+'</th>'}).join("")+"<th></th>";
+var sel=$("wsel");sel.hidden=!cats;var cur=sel.value;sel.innerHTML='<option value="">No category</option>'+S.wcat.map(function(c){return'<option>'+esc(c)+'</option>'}).join("");if(S.wcat.indexOf(cur)>=0)sel.value=cur;
 var a=L.filter(function(w){if(w.none)return WF=="all";return WF=="all"||(WF=="os"&&w.rsi!=null&&w.rsi<30)||(WF=="lo"&&w.rp!=null&&w.rp<.1)||(WF=="er"&&w.e!=null&&w.e<=7)||(WF=="ob"&&w.rsi!=null&&w.rsi>70)});
-a.sort(function(x,y){if(x.none!=y.none)return x.none?1:-1;var k=WS.k,r=k=="t"?x.t.localeCompare(y.t):k=="sg"?0:(x[k]==null?(WS.asc?1e9:-1e9):x[k])-(y[k]==null?(WS.asc?1e9:-1e9):y[k]);return WS.asc?r:-r});
+var cs=function(v,d){return v==null?"–":(v>=0?"+":"−")+Math.abs(v).toFixed(d)+"%"},cl=function(v){return v==null?"":v>=0?"up":"dn"},big=1e9;
+function row(w){var ix=S.wl.indexOf(w.t),my=WS.k=="my",u=wnb(ix,-1),dn=wnb(ix,1),
+arrows=my?'<span class="wmv"><button data-wmu="'+ix+'" aria-label="Move up"'+(u<0?" disabled":"")+'>▲</button><button data-wmd="'+ix+'" aria-label="Move down"'+(dn<0?" disabled":"")+'>▼</button></span>':"",
+cat=cats?'<select data-wcs="'+ix+'" aria-label="Category for '+esc(w.t)+'"><option value="">No category</option>'+S.wcat.map(function(c){return'<option'+(c===w.c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>':"",
+first='<td><div class="wnm">'+arrows+'<div><b>'+esc(w.t)+'</b><span class="n">'+esc(w.n)+'</span>'+cat+'</div></div></td>',
+btn='<td class="ac"><button class="g wbtn" data-wpf="'+ix+'" title="Add to your portfolio stocks">+ Portfolio</button><button class="g wbtn" data-wdel="'+ix+'" aria-label="Remove '+esc(w.t)+' from watchlist">×</button></td>';
+if(w.none)return'<tr class="wsoon">'+first+'<td colspan="6">Press Pull fresh data to load this one.</td>'+btn+'</tr>';
+return'<tr>'+first+'<td>'+(w.cur&&w.cur!="USD"?esc(w.cur)+" ":"$")+fmtn(w.p)+'</td><td class="'+cl(w.d)+'">'+cs(w.d,1)+'</td><td'+(w.rsi!=null&&(w.rsi<30||w.rsi>70)?' style="font-weight:700"':"")+'>'+(w.rsi==null?"–":Math.round(w.rsi))+'</td><td>'+(w.rp==null?"":'<span class="wrg" title="At '+Math.round(w.rp*100)+'% of its 52-week range"><i style="left:calc('+(w.rp*100)+'% - 2px)"></i></span>')+'<span class="n" style="max-width:none">'+cs(w.hi,0)+' from high</span></td><td>'+(w.e==null?"–":w.e+"d")+'</td><td class="sg">'+wlSig(w).map(function(s){return'<span class="wsg '+s[0]+'">'+s[1]+'</span>'}).join("")+'</td>'+btn+'</tr>'}
+var body="";
+S.wcat.concat([""]).forEach(function(g,gi){var rows=a.filter(function(r){return r.c===g});if(g===""&&!rows.length)return;if(g!==""&&!rows.length&&WF!="all")return;
+if(cats){var ix=gi;body+='<tr class="wcat"><td colspan="8"><b>'+(g?esc(g):"No category")+'</b> <span class="mu">'+rows.length+' stock'+(rows.length==1?"":"s")+'</span>'+(g?'<span class="wcb"><button class="g" data-wcu="'+ix+'" aria-label="Move category up"'+(ix==0?" disabled":"")+'>▲</button><button class="g" data-wcd="'+ix+'" aria-label="Move category down"'+(ix==S.wcat.length-1?" disabled":"")+'>▼</button><button class="g" data-wcr="'+ix+'">Rename</button><button class="g" data-wcx="'+ix+'" aria-label="Delete category">×</button></span>':"")+'</td></tr>'}
+if(!rows.length){body+='<tr class="wempty"><td colspan="8">Nothing here yet. Use the list under a stock\'s name to move it into this category.</td></tr>';return}
+if(WS.k!="my")rows.sort(function(x,y){if(x.none!=y.none)return x.none?1:-1;var k=WS.k,r=k=="t"?x.t.localeCompare(y.t):k=="sg"?0:(x[k]==null?(WS.asc?big:-big):x[k])-(y[k]==null?(WS.asc?big:-big):y[k]);return WS.asc?r:-r});
+rows.forEach(function(w){body+=row(w)})});
+$("wb").innerHTML=body||'<tr><td colspan="8" class="mu" style="text-align:center;padding:22px">'+(L.length?"No stocks match this filter.":"Nothing on your watchlist yet. Type a ticker above and press Add stock.")+'</td></tr>';
 $("wcount").textContent=L.length?a.length+" of "+L.length+" stocks":"";
-$("wb").innerHTML=a.length?a.map(function(w){var ix=(S.wl||[]).indexOf(w.t),btn='<td class="ac"><button class="g wbtn" data-wpf="'+ix+'" title="Add to your portfolio stocks">+ Portfolio</button><button class="g wbtn" data-wdel="'+ix+'" aria-label="Remove '+esc(w.t)+' from watchlist">×</button></td>';
-if(w.none)return'<tr class="wsoon"><td><b>'+esc(w.t)+'</b><span class="n">'+esc(w.n)+'</span></td><td colspan="7">Save to GitHub, then wait for the next run (or run it from the Actions tab).</td>'+btn+'</tr>';
-var cs=function(v,d){return v==null?"–":(v>=0?"+":"−")+Math.abs(v).toFixed(d)+"%"},cl=function(v){return v==null?"":v>=0?"up":"dn"};
-return'<tr><td><b>'+esc(w.t)+'</b><span class="n">'+esc(w.n)+'</span></td><td>'+(w.cur&&w.cur!="USD"?esc(w.cur)+" ":"$")+fmtn(w.p)+'</td><td class="'+cl(w.d)+'">'+cs(w.d,1)+'</td><td'+(w.rsi!=null&&(w.rsi<30||w.rsi>70)?' style="font-weight:700"':"")+'>'+(w.rsi==null?"–":Math.round(w.rsi))+'</td><td>'+cs(w.hi,0)+'</td><td>'+(w.rp==null?"–":'<span class="wrg" title="At '+Math.round(w.rp*100)+'% of its 52-week range"><i style="left:calc('+(w.rp*100)+'% - 2px)"></i></span>')+'</td><td>'+(w.e==null?"–":w.e+"d")+'</td><td class="sg">'+wlSig(w).map(function(s){return'<span class="wsg '+s[0]+'">'+s[1]+'</span>'}).join("")+'</td>'+btn+'</tr>'}).join(""):'<tr><td colspan="9" class="mu" style="text-align:center;padding:22px">'+(L.length?"No stocks match this filter.":"Nothing on your watchlist yet. Type a ticker above and press Add.")+'</td></tr>';
-$("wnote").textContent=ST&&ST.watch?"Signals: RSI below 30 or above 70, price in the lowest 10% of its 52-week range, earnings within 7 days. Values from the last run.":""}
+$("wnote").textContent=ST&&ST.watch?"Signals: RSI below 30 or above 70, price in the lowest 10% of its 52-week range, earnings within 7 days."+(WS.k!="my"?" Sorted by a column, so the arrows are hidden. Press My order to rearrange.":""):""}
 function wlAdd(){var s=$("wsym").value.trim().toUpperCase().replace(/[^A-Z0-9.^=-]/g,"");if(!s)return;$("wsym").value="";
-if((S.wl||[]).indexOf(s)>=0||S.t.some(function(t){return t.sym===s}))return;S.wl.push(s);gen();wlUI()}
+if(S.wl.indexOf(s)>=0||S.t.some(function(t){return t.sym===s}))return;S.wl.push(s);var c=$("wsel").value;if(c&&S.wcat.indexOf(c)>=0)S.wlc[s]=c;gen();wlUI()}
+function wcAdd(){var n=$("wcnew").value.trim().slice(0,30);if(!n)return;if(S.wcat.some(function(c){return c.toLowerCase()==n.toLowerCase()})){$("wmsg").textContent="You already have a category called "+n+".";return}
+S.wcat.push(n);$("wcnew").value="";gen();wlUI()}
 $("wadd").onclick=wlAdd;$("wsym").onkeydown=function(e){if(e.key=="Enter"){e.preventDefault();wlAdd()}};
+$("wcadd").onclick=wcAdd;$("wcnew").onkeydown=function(e){if(e.key=="Enter"){e.preventDefault();wcAdd()}};
 function mtab(k){[].forEach.call(document.querySelectorAll("[data-mtab]"),function(b){b.classList.toggle("on",b.dataset.mtab==k)});$("tp").hidden=k!="p";$("tw").hidden=k!="w";if(k=="w")wlUI()}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-mtab],[data-wf],[data-ws],[data-wpf],[data-wdel]");if(!b)return;var d=b.dataset;
-if(d.mtab)mtab(d.mtab);else if(d.wf){WF=d.wf;wlUI()}else if(d.ws){if(d.ws=="sg")return;WS.asc=WS.k==d.ws?!WS.asc:true;WS.k=d.ws;wlUI()}
-else if(d.wdel!==undefined){S.wl.splice(+d.wdel,1);gen();wlUI()}
-else if(d.wpf!==undefined){var s=S.wl[+d.wpf];S.wl.splice(+d.wpf,1);if(!S.t.some(function(t){return t.sym===s}))S.t.push(newStock(s,true));render();mtab("p");gst("Added "+s+" to your stocks. Press Save to GitHub to keep it.")}});
+function wswap(a,b){var x=S.wl[a];S.wl[a]=S.wl[b];S.wl[b]=x}
+function wcswap(a,b){var x=S.wcat[a];S.wcat[a]=S.wcat[b];S.wcat[b]=x}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-mtab],[data-wf],[data-ws],[data-wpf],[data-wdel],[data-wmy],[data-wmu],[data-wmd],[data-wcu],[data-wcd],[data-wcr],[data-wcx]");if(!b||b.disabled)return;var d=b.dataset;
+if(d.mtab)mtab(d.mtab);else if(d.wf){WF=d.wf;wlUI()}else if(d.wmy){WS.k="my";WS.asc=true;wlUI()}
+else if(d.ws){if(d.ws=="sg")return;WS.asc=WS.k==d.ws?!WS.asc:true;WS.k=d.ws;wlUI()}
+else if(d.wmu!==undefined||d.wmd!==undefined){var ix=+(d.wmu!==undefined?d.wmu:d.wmd),j=wnb(ix,d.wmu!==undefined?-1:1);if(j>=0){wswap(ix,j);gen();wlUI()}}
+else if(d.wcu!==undefined||d.wcd!==undefined){var ci=+(d.wcu!==undefined?d.wcu:d.wcd),cj=ci+(d.wcu!==undefined?-1:1);if(cj>=0&&cj<S.wcat.length){wcswap(ci,cj);gen();wlUI()}}
+else if(d.wcr!==undefined){var old=S.wcat[+d.wcr],nn=(prompt("Rename category",old)||"").trim().slice(0,30);if(nn&&nn!==old&&!S.wcat.some(function(c){return c.toLowerCase()==nn.toLowerCase()})){S.wcat[+d.wcr]=nn;Object.keys(S.wlc).forEach(function(k){if(S.wlc[k]===old)S.wlc[k]=nn});gen();wlUI()}}
+else if(d.wcx!==undefined){var nm=S.wcat[+d.wcx],n=S.wl.filter(function(x){return S.wlc[x]===nm}).length;if(n&&!confirm("Delete the category "+nm+"? Its "+n+" stock"+(n==1?"":"s")+" stay on your watchlist with no category."))return;
+Object.keys(S.wlc).forEach(function(k){if(S.wlc[k]===nm)delete S.wlc[k]});S.wcat.splice(+d.wcx,1);gen();wlUI()}
+else if(d.wdel!==undefined){delete S.wlc[S.wl[+d.wdel]];S.wl.splice(+d.wdel,1);gen();wlUI()}
+else if(d.wpf!==undefined){var s=S.wl[+d.wpf];delete S.wlc[s];S.wl.splice(+d.wpf,1);if(!S.t.some(function(t){return t.sym===s}))S.t.push(newStock(s,true));render();mtab("p");gst("Added "+s+" to your stocks. Press Save to GitHub to keep it.")}});
+document.addEventListener("change",function(e){var el=e.target;if(el.dataset&&el.dataset.wcs!==undefined){var s=S.wl[+el.dataset.wcs];if(el.value)S.wlc[s]=el.value;else delete S.wlc[s];gen();wlUI()}});
+async function wlPull(){if(wBusy)return;if(!rd()){$("wmsg").textContent="Connect to GitHub first. The connection box is on the Portfolio tab.";return}
+var b=$("wpull"),m=$("wmsg"),before=ST&&ST.asof;wBusy=true;b.disabled=true;
+try{b.textContent="Saving...";m.textContent="Saving your changes...";await saveFiles();
+m.textContent="Starting a fresh check on GitHub...";var r=await gh("/actions/workflows/alerts.yml/dispatches",{method:"POST",body:JSON.stringify({ref:G.branch})});
+if(!r.ok){m.textContent="Saved, but GitHub would not start a run. Your token needs the Actions permission (read and write).";return}
+b.textContent="Running...";var t0=Date.now();
+while(Date.now()-t0<3e5){await new Promise(function(f){setTimeout(f,10000)});m.textContent="Waiting for the results... "+Math.round((Date.now()-t0)/1000)+"s";await pullStatus();
+if(ST&&ST.asof!==before){m.textContent="Updated at "+new Date(ST.asof).toLocaleTimeString()+".";return}}
+m.textContent="The check is taking longer than usual. Press Reload in a minute."}
+catch(err){m.textContent="Could not pull data: "+err.message}
+finally{wBusy=false;b.disabled=false;b.textContent="Pull fresh data"}}
+$("wpull").onclick=wlPull;$("wreload").onclick=function(){$("wmsg").textContent="Reloading...";pullStatus().then(function(){$("wmsg").textContent=ST?"Loaded the last run ("+new Date(ST.asof).toLocaleTimeString()+").":"Could not load results. Check your GitHub connection."})};
 (function(){var s0=story;story=function(){s0.apply(this,arguments);wlUI()}})();
 load();fixS();collapse();["a","b"].forEach(function(k){var el=document.querySelector('[data-big="'+k+'"]');if(el&&S.bigc&&S.bigc[k])el.open=false});gload();fill();render();if(G.repo&&G.token)pull().then(pullStatus);
 </script></body></html>
