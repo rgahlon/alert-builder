@@ -172,11 +172,33 @@ details.pd{display:flex;flex-direction:column;gap:16px}details.pd>summary.pl{dis
 details.pd .pdl{flex:1;min-width:0}details.pd .pdr{flex:none;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 details.pd:not([open])>.pdb{display:none}details.pd[open]{gap:16px}
 @media (max-width:640px){details.pd>summary.pl{flex-wrap:wrap;row-gap:4px}details.pd .pdl{flex:1 1 calc(100% - 30px)}details.pd .pdr{flex:1 1 100%;margin-left:25px}}
+.mtabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:0 0 16px}
+.mtabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mu);padding:10px 16px;margin-bottom:-1px;font-weight:600;min-height:44px}
+.mtabs button.on{color:var(--tx);border-bottom-color:var(--ac)}.mtabs #wlc{margin-left:6px;font-weight:500}
+.wchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.wchips button{background:var(--card);color:var(--mu);border:1px solid var(--bd);border-radius:999px;padding:0 14px;min-height:36px;font-weight:600;font-size:13px}
+.wchips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.wtw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;max-width:100%}
+table.wt{width:100%;border-collapse:collapse;min-width:660px;font-variant-numeric:tabular-nums}
+table.wt th{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mu);text-align:right;padding:10px 8px;background:var(--hd);cursor:pointer;white-space:nowrap;user-select:none}
+table.wt th:first-child,table.wt td:first-child,table.wt th.sg,table.wt td.sg{text-align:left}
+table.wt td{padding:10px 8px;border-top:1px solid var(--bd);text-align:right;white-space:nowrap}
+table.wt td b{font-weight:700}table.wt td .n{display:block;font-size:12px;color:var(--mu);max-width:96px;overflow:hidden;text-overflow:ellipsis}
+table.wt td.sg{white-space:normal;min-width:108px}table.wt td.ac{white-space:nowrap}
+table.wt th.son::after{content:" \25BE"}table.wt th.son.asc::after{content:" \25B4"}
+.wrg{display:inline-block;position:relative;width:70px;height:6px;border-radius:3px;background:var(--bd);vertical-align:middle}.wrg i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--tx)}
+.wsg{display:inline-block;border-radius:999px;font-size:12px;font-weight:600;padding:2px 9px;margin:0 4px 2px 0;border:1px solid var(--bd)}
+.wsg.buy{color:#15803d;border-color:#86c79c}.wsg.hot{color:#b45309;border-color:#e0b878}.wsg.ob{color:#b91c1c;border-color:#e3a0a0}
+@media (prefers-color-scheme:dark){.wsg.buy{color:#4ade80;border-color:#2f7a4a}.wsg.hot{color:#f0b254;border-color:#8a6420}.wsg.ob{color:#f87171;border-color:#8a3a3a}}
+.wbtn{background:transparent;color:var(--ac);border:1px solid var(--bd);min-height:32px;padding:0 9px;font-size:13px;margin-left:3px}.wbtn[data-wdel]{color:var(--mu);width:32px;padding:0}
+.wsoon td{color:var(--mu)}
+@media (max-width:640px){.mtabs button{flex:1;padding:10px 8px}}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
 </style></head><body><main>
 <h1>Portfolio Manager</h1>
+<div class="mtabs" role="tablist"><button type="button" class="on" data-mtab="p" role="tab">Portfolio</button><button type="button" data-mtab="w" role="tab">Watchlist<span id="wlc"></span></button></div>
+<div id="tp">
 <p class="s">Your stocks at a glance are first. Below them, add stocks and set their alerts, then press <b>Save to GitHub</b> in the bar at the bottom of the screen.</p>
 <div class="card"><div class="row head"><h2>Your stocks at a glance</h2><div class="row" style="margin-left:auto"><button class="g" id="aexp">Show alerts</button><button class="g" id="acol">Hide alerts</button><button class="g" id="rf">Refresh values</button></div></div>
 <div id="asof" class="mu" style="font-size:13px;margin:4px 0 8px"></div>
@@ -201,6 +223,14 @@ details.pd:not([open])>.pdb{display:none}details.pd[open]{gap:16px}
 </div></details>
 <textarea id="out" hidden></textarea>
 <details class="bigsec" data-big="b"><summary><h2>Recent alerts</h2><span class="mu">what has fired lately</span></summary><div class="bigbody"><div class="card"><div id="hist"></div></div></div></details>
+</div>
+<div id="tw" hidden>
+<div class="card"><div class="row head"><h2>Watchlist</h2><span class="mu" id="wcount"></span><div class="row" style="margin-left:auto"><input id="wsym" placeholder="Ticker, e.g. AMZN" style="width:160px" autocapitalize="characters" aria-label="Ticker to watch"><button id="wadd">Add</button></div></div>
+<p class="mu" style="margin:0 0 10px;font-size:13px">Stocks you do not own yet. Prices, RSI and earnings dates refresh with each scheduled run. Press <b>Save to GitHub</b> after adding or removing a ticker so the next run picks it up.</p>
+<div class="wchips" id="wchips"></div>
+<div class="wtw"><table class="wt"><thead><tr id="wh"></tr></thead><tbody id="wb"></tbody></table></div>
+<p class="mu" id="wnote" style="margin:10px 0 0;font-size:12.5px"></p></div>
+</div>
 </main>
 <div class="fbar"><button id="gsave">Save to GitHub</button><span id="dirty"></span><span id="gmsg" class="mu"></span></div>
 <script>
@@ -365,7 +395,8 @@ s+="      - id: "+x.id+"\n        type: "+x.type+"\n        active: "+(x.on&&(x.
 CT[x.type][3].forEach(function(q){var v=x.f[q[0]];if(q[1]=="text")s+="        rules:"+(R.length?"\n"+R.map(function(r){return"          - "+JSON.stringify(r)}).join("\n"):" []")+"\n";else s+="        "+q[0]+": "+(q[1]=="num"?nv(v,q[2]):(q[1]=="line"||q[1]=="date")?JSON.stringify(String(v)):v)+"\n"});
 s+=(x.type=="reminder"?"":"        notify: "+x.n+"\n"+(x.n=="repeat"?"        every: "+nv(x.ev,60)+"\n":""))+"        priority: "+x.p+"\n"+(x.note.trim()?"        note: "+JSON.stringify(x.note.trim())+"\n":"")})}
 s+="\n"});
-$("out").value=S.t.length?s:"# Add a stock to get started.\n";save();
+if(S.wl&&S.wl.length)s+="watchlist:\n"+S.wl.map(function(x){return"  - "+JSON.stringify(x)}).join("\n")+"\n";
+$("out").value=S.t.length||(S.wl&&S.wl.length)?s:"# Add a stock to get started.\n";save();
 S.t.forEach(function(t,i){var h=document.querySelector('[data-hist="'+i+'"]');if(h)h.innerHTML=tradeRows(i,t.pos)});
 if(lite){S.t.forEach(function(t,i){var b=document.querySelector('[data-pst="'+i+'"]');if(b){var sy=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()];b.innerHTML=posBlock(t,sy)}});pfUpdate();badge()}else{story();badge()}}
 
@@ -461,7 +492,7 @@ var TILES=[["day","Day range",1,"Price and trading"],["wk52","52-week range",1,"
 ["beta","Beta (market sensitivity)",1,"Risk and sentiment"],["short","Short interest",0,"Risk and sentiment"],
 ["rating","Analyst rating",1,"Analysts"],["target","Analyst price target",1,"Analysts"],
 ["sma50","50-day average",1,"Technicals"],["sma200","200-day average",1,"Technicals"],["rsi","RSI(14)",1,"Technicals"]];
-function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.fx=S.fx||"";
+function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.wl=Array.isArray(S.wl)?S.wl:[];S.fx=S.fx||"";
 if(!S.fees||!S.fees.length){var lg=null;S.t.forEach(function(t){var p=t.pos||{};if(!lg&&(+p.fbv||+p.fsv))lg=p});S.fees=[{id:uid(),from:"",bt:lg?lg.fbt||"flat":"flat",bv:lg?lg.fbv:"",st:lg?lg.fst||"flat":"flat",sv:lg?lg.fsv:""}]}S.t.forEach(function(t){t.ls.forEach(function(l){if(CT[l.type])CT[l.type][3].forEach(function(q){if(l.f[q[0]]===undefined)l.f[q[0]]=q[2]})})});S.t.forEach(function(t){t.pos=Object.assign(PD(),t.pos||{})})}
 function tilesUI(){var g="",o="";TILES.forEach(function(t){if(t[3]!=g){if(g)o+='</div>';g=t[3];o+='<div class="tg">'+g+'</div><div class="tgrid">'}o+='<label class="row"><input type="checkbox" data-tile="'+t[0]+'"'+(S.tiles[t[0]]?' checked':'')+'> '+esc(t[1])+'</label>'});
 $("tiles").innerHTML=o+'</div>';tcount()}
@@ -578,5 +609,35 @@ $("fxin").oninput=function(){S.fx=$("fxin").value;gen()};
 document.addEventListener("input",function(e){var id=e.target.id||"";if(/^t(px|sh)\d+$/.test(id))tradeHint(id.replace(/^t(px|sh)/,""));var d=e.target.dataset;if(!d.fe)return;var q=d.fe.split("|"),x=S.fees.filter(function(f){return f.id==q[0]})[0];if(x){x[q[1]]=e.target.value;feeSum();gen(true)}});
 document.addEventListener("change",function(e){var d=e.target.dataset;if(d.fe&&d.fe.split("|")[1]=="from")feesUI()});
 $("fxlive").onclick=function(){S.fx="";gen()};
+
+/* ---------- watchlist ---------- */
+var WF="all",WS={k:"rsi",asc:true};
+function wlRow(sym){var w=ST&&ST.watch&&ST.watch[sym],i=w&&w.info||{},p=w?w.price:null;if(p==null)return{t:sym,n:"Updates on the next run",none:1};
+var hi=i.hi52,lo=i.lo52,rp=hi&&lo&&hi>lo?(p-lo)/(hi-lo):null,days=null;
+if(i.earnings){days=Math.round((new Date(i.earnings+"T00:00:00")-new Date(new Date().toDateString()))/864e5);if(days<0)days=null}
+return{t:sym,n:i.name||"",p:p,d:i.chg_pct,rsi:i.rsi14,hi:hi?(p/hi-1)*100:null,rp:rp,e:days,cur:i.currency}}
+function wlSig(w){var s=[];if(w.rsi!=null&&w.rsi<30)s.push(["buy","Oversold"]);if(w.rp!=null&&w.rp<.1)s.push(["buy","Near 52-week low"]);if(w.e!=null&&w.e<=7)s.push(["hot","Earnings in "+w.e+"d"]);if(w.rsi!=null&&w.rsi>70)s.push(["ob","Overbought"]);return s}
+var WC=[["t","Stock"],["p","Price"],["d","Today"],["rsi","RSI 14"],["hi","Vs 52-wk high"],["rp","52-wk range"],["e","Earnings"],["sg","Signals"]];
+function wlUI(){if(!$("wb"))return;var L=(S.wl||[]).map(wlRow);$("wlc").textContent=L.length?" ("+L.length+")":"";
+var CH=[["all","All"],["os","Oversold"],["lo","Near 52-week low"],["er","Earnings within 7 days"],["ob","Overbought"]];
+$("wchips").innerHTML=CH.map(function(c){return'<button type="button" data-wf="'+c[0]+'" class="'+(WF==c[0]?"on":"")+'">'+c[1]+'</button>'}).join("");
+$("wh").innerHTML=WC.map(function(c){return'<th data-ws="'+c[0]+'" class="'+(c[0]=="sg"?"sg ":"")+(WS.k==c[0]?"son"+(WS.asc?" asc":""):"")+'">'+c[1]+'</th>'}).join("")+"<th></th>";
+var a=L.filter(function(w){if(w.none)return WF=="all";return WF=="all"||(WF=="os"&&w.rsi!=null&&w.rsi<30)||(WF=="lo"&&w.rp!=null&&w.rp<.1)||(WF=="er"&&w.e!=null&&w.e<=7)||(WF=="ob"&&w.rsi!=null&&w.rsi>70)});
+a.sort(function(x,y){if(x.none!=y.none)return x.none?1:-1;var k=WS.k,r=k=="t"?x.t.localeCompare(y.t):k=="sg"?0:(x[k]==null?(WS.asc?1e9:-1e9):x[k])-(y[k]==null?(WS.asc?1e9:-1e9):y[k]);return WS.asc?r:-r});
+$("wcount").textContent=L.length?a.length+" of "+L.length+" stocks":"";
+$("wb").innerHTML=a.length?a.map(function(w){var ix=(S.wl||[]).indexOf(w.t),btn='<td class="ac"><button class="g wbtn" data-wpf="'+ix+'" title="Add to your portfolio stocks">+ Portfolio</button><button class="g wbtn" data-wdel="'+ix+'" aria-label="Remove '+esc(w.t)+' from watchlist">×</button></td>';
+if(w.none)return'<tr class="wsoon"><td><b>'+esc(w.t)+'</b><span class="n">'+esc(w.n)+'</span></td><td colspan="7">Save to GitHub, then wait for the next run (or run it from the Actions tab).</td>'+btn+'</tr>';
+var cs=function(v,d){return v==null?"–":(v>=0?"+":"−")+Math.abs(v).toFixed(d)+"%"},cl=function(v){return v==null?"":v>=0?"up":"dn"};
+return'<tr><td><b>'+esc(w.t)+'</b><span class="n">'+esc(w.n)+'</span></td><td>'+(w.cur&&w.cur!="USD"?esc(w.cur)+" ":"$")+fmtn(w.p)+'</td><td class="'+cl(w.d)+'">'+cs(w.d,1)+'</td><td'+(w.rsi!=null&&(w.rsi<30||w.rsi>70)?' style="font-weight:700"':"")+'>'+(w.rsi==null?"–":Math.round(w.rsi))+'</td><td>'+cs(w.hi,0)+'</td><td>'+(w.rp==null?"–":'<span class="wrg" title="At '+Math.round(w.rp*100)+'% of its 52-week range"><i style="left:calc('+(w.rp*100)+'% - 2px)"></i></span>')+'</td><td>'+(w.e==null?"–":w.e+"d")+'</td><td class="sg">'+wlSig(w).map(function(s){return'<span class="wsg '+s[0]+'">'+s[1]+'</span>'}).join("")+'</td>'+btn+'</tr>'}).join(""):'<tr><td colspan="9" class="mu" style="text-align:center;padding:22px">'+(L.length?"No stocks match this filter.":"Nothing on your watchlist yet. Type a ticker above and press Add.")+'</td></tr>';
+$("wnote").textContent=ST&&ST.watch?"Signals: RSI below 30 or above 70, price in the lowest 10% of its 52-week range, earnings within 7 days. Values from the last run.":""}
+function wlAdd(){var s=$("wsym").value.trim().toUpperCase().replace(/[^A-Z0-9.^=-]/g,"");if(!s)return;$("wsym").value="";
+if((S.wl||[]).indexOf(s)>=0||S.t.some(function(t){return t.sym===s}))return;S.wl.push(s);gen();wlUI()}
+$("wadd").onclick=wlAdd;$("wsym").onkeydown=function(e){if(e.key=="Enter"){e.preventDefault();wlAdd()}};
+function mtab(k){[].forEach.call(document.querySelectorAll("[data-mtab]"),function(b){b.classList.toggle("on",b.dataset.mtab==k)});$("tp").hidden=k!="p";$("tw").hidden=k!="w";if(k=="w")wlUI()}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-mtab],[data-wf],[data-ws],[data-wpf],[data-wdel]");if(!b)return;var d=b.dataset;
+if(d.mtab)mtab(d.mtab);else if(d.wf){WF=d.wf;wlUI()}else if(d.ws){if(d.ws=="sg")return;WS.asc=WS.k==d.ws?!WS.asc:true;WS.k=d.ws;wlUI()}
+else if(d.wdel!==undefined){S.wl.splice(+d.wdel,1);gen();wlUI()}
+else if(d.wpf!==undefined){var s=S.wl[+d.wpf];S.wl.splice(+d.wpf,1);if(!S.t.some(function(t){return t.sym===s}))S.t.push(newStock(s,true));render();mtab("p");gst("Added "+s+" to your stocks. Press Save to GitHub to keep it.")}});
+(function(){var s0=story;story=function(){s0.apply(this,arguments);wlUI()}})();
 load();fixS();collapse();["a","b"].forEach(function(k){var el=document.querySelector('[data-big="'+k+'"]');if(el&&S.bigc&&S.bigc[k])el.open=false});gload();fill();render();if(G.repo&&G.token)pull().then(pullStatus);
 </script></body></html>
