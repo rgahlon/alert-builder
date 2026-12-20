@@ -120,14 +120,16 @@ details[open]>summary::before{transform:rotate(45deg)}
 .pbody{display:flex;flex-direction:column;gap:20px;margin-top:16px;padding-top:16px;border-top:1px solid var(--bd)}.sec{display:flex;flex-direction:column;gap:12px;min-width:0}.sec>h4{margin:0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
 .pbody .tw{border:1px solid var(--bd);border-radius:12px}.pbody .st th,.pbody .st td{padding:10px 12px}.pbody .st td{border-top:1px solid var(--bd)}
 @media (max-width:640px){.pbody .row>.fl{flex:1 1 140px}.pbody .row>.fl input:not([type=checkbox]){width:100%!important}.pg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.bigsec{margin:0 0 16px}.bigsec>summary{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 20px;box-shadow:var(--sh)}.bigsec>summary h2{margin:0;font-size:17px}.bigsec[open]>summary{margin-bottom:16px}.bigbody>.card:last-child{margin-bottom:0}
+.gr .sb,.stt b{white-space:normal!important}.stt{min-width:0;overflow-wrap:anywhere}
 </style></head><body><main>
 <h1>Stock Alert Builder</h1>
 <p class="s">Your stocks at a glance are first. Below them, add stocks and set their alerts, then press <b>Save to GitHub</b> in the bar at the bottom of the screen.</p>
 <div class="card"><div class="row head"><h2>Your stocks at a glance</h2><div class="row" style="margin-left:auto"><button class="g" id="aexp">Show alerts</button><button class="g" id="acol">Hide alerts</button><button class="g" id="rf">Refresh values</button></div></div>
 <div id="asof" class="mu" style="font-size:13px;margin:4px 0 8px"></div>
-<div id="pfbox" hidden><div class="row" style="align-items:flex-end;margin:8px 0"><h3 style="margin:0 12px 0 0;font-size:16px">Portfolio</h3><div class="fl"><span>Show totals in</span><div class="seg" id="disp"><button type="button" data-dsp="CAD">CAD</button><button type="button" data-dsp="USD">USD</button></div></div><label>USD to CAD rate<input id="fxin" type="number" step="any" inputmode="decimal"></label><button class="g" id="fxlive" hidden>Use live rate</button><small id="fxn" class="mu"></small></div><div id="pft" style="margin-bottom:16px"></div></div>
+<div id="pfbox" hidden><h3 style="margin:8px 0 4px;font-size:16px">Portfolio</h3><div class="row" style="align-items:flex-end;margin:8px 0"><div class="fl"><span>Show totals in</span><div class="seg" id="disp"><button type="button" data-dsp="CAD">CAD</button><button type="button" data-dsp="USD">USD</button></div></div><label>USD to CAD rate<input id="fxin" type="number" step="any" inputmode="decimal"></label><button class="g" id="fxlive" hidden>Use live rate</button><small id="fxn" class="mu"></small></div><div id="pft" style="margin-bottom:16px"></div></div>
 <div id="sum"></div></div>
-<div class="card"><h2>1. Your stocks</h2>
+<details class="bigsec" data-big="a" open><summary><h2>Your stocks and GitHub connection</h2><span class="mu">add stocks, set alerts, connect and save</span></summary><div class="bigbody"><div class="card"><h2>1. Your stocks</h2>
 <div class="row"><input id="sym" placeholder="Ticker, e.g. PLTR" style="width:150px" autocapitalize="characters">
 <select id="from"></select><button id="add">Add stock</button>
 <label class="row mu" style="margin-left:auto">Bar size <select id="iv"><option value="1d">Daily</option><option value="1h">Hourly</option></select></label></div>
@@ -142,8 +144,9 @@ details[open]>summary::before{transform:rotate(45deg)}
 <label class="row mu" style="margin-top:8px"><input type="checkbox" id="grun"> Also run an alert check right after saving (token needs the Actions permission)</label>
 <div class="row" style="margin-top:10px"><button class="g" id="gpull">Load from GitHub</button></div>
 <small>The token stays in this browser only and is sent only to api.github.com. Use a fine-grained token limited to your alerts repo with Contents: Read and write.</small></div>
+</div></details>
 <textarea id="out" hidden></textarea>
-<div class="card"><h2>Recent alerts</h2><div id="hist"></div></div>
+<details class="bigsec" data-big="b" open><summary><h2>Recent alerts</h2><span class="mu">what has fired lately</span></summary><div class="bigbody"><div class="card"><div id="hist"></div></div></div></details>
 </main>
 <div class="fbar"><button id="gsave">Save to GitHub</button><span id="dirty"></span><span id="gmsg" class="mu"></span></div>
 <script>
@@ -292,7 +295,7 @@ else{x[d.c]=v;re=e.type=="change"&&(d.c=="n"||d.c=="on")}}
 else if(d.s){t[d.s]=v;re=e.type=="change"&&d.s=="mode"}
 if(re)render();else gen()}
 document.addEventListener("input",ch);document.addEventListener("change",ch);
-document.addEventListener("toggle",function(e){var d=e.target.dataset;if(d&&d.det!==undefined){S.t[+d.det].open=e.target.open;save()}else if(d&&d.ad!==undefined){S.t[+d.ad].aopen=e.target.open;save()}else if(d&&d.sub!==undefined){S.t[+d.sub].pos.po=e.target.open;save()}},true);
+document.addEventListener("toggle",function(e){var d=e.target.dataset;if(d&&d.det!==undefined){S.t[+d.det].open=e.target.open;save()}else if(d&&d.ad!==undefined){S.t[+d.ad].aopen=e.target.open;save()}else if(d&&d.big){S.bigc=S.bigc||{};S.bigc[d.big]=!e.target.open;save()}else if(d&&d.sub!==undefined){S.t[+d.sub].pos.po=e.target.open;save()}},true);
 document.addEventListener("click",function(e){var d=e.target.dataset;
 if(d.mv){e.preventDefault();var q=d.mv.split(","),i0=+q[0],j0=i0+ +q[1];if(j0>=0&&j0<S.t.length){var x0=S.t[i0];S.t[i0]=S.t[j0];S.t[j0]=x0;render()}}
 else if(d.del!==undefined){e.preventDefault();S.t.splice(+d.del,1);render()}
@@ -330,7 +333,7 @@ function b64d(t){return decodeURIComponent(escape(atob(t.replace(/\s/g,""))))}
 function gh(path,o){o=o||{};o.headers=Object.assign({"Authorization":"Bearer "+G.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},o.h||{});delete o.h;
 if(o.body)o.headers["Content-Type"]="application/json";return fetch("https://api.github.com/repos/"+G.repo+path,o)}
 async function emsg(r){try{return r.status+" "+(await r.json()).message}catch(e){return r.status}}
-function sig(){return JSON.stringify(S,function(k,v){return k==="open"||k==="aopen"||k==="po"?undefined:v})}
+function sig(){return JSON.stringify(S,function(k,v){return k==="open"||k==="aopen"||k==="po"||k==="bigc"?undefined:v})}
 function badge(){var el=$("dirty");if(snap===null){el.textContent="";return}var d=sig()!==snap;el.textContent=d?"● Unsaved changes":"✓ Saved";el.style.color=d?"#b45309":"#15803d"}
 async function pull(){if(!rd())return;gst("Loading...");
 try{var r=await gh("/contents/builder-state.json?ref="+encodeURIComponent(G.branch));
@@ -479,5 +482,5 @@ el.innerHTML='<div class="row" style="gap:6px"><span class="chip c-wait">'+w+' w
 (notes.length?'<div class="callout"><b>Heads up</b><ul class="sm">'+notes.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul></div>':'')}
 $("fxin").oninput=function(){S.fx=$("fxin").value;gen()};
 $("fxlive").onclick=function(){S.fx="";gen()};
-load();fixS();collapse();gload();fill();render();if(G.repo&&G.token)pull().then(pullStatus);
+load();fixS();collapse();["a","b"].forEach(function(k){var el=document.querySelector('[data-big="'+k+'"]');if(el&&S.bigc&&S.bigc[k])el.open=false});gload();fill();render();if(G.repo&&G.token)pull().then(pullStatus);
 </script></body></html>
