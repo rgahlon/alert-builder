@@ -249,9 +249,10 @@ table.wt tr.wempty,table.wt tr.wsoon{display:block}table.wt tr.wsoon td{margin-t
 .wmv{flex-direction:row;gap:4px;order:2;margin-left:auto}.wmv button{width:40px;height:40px;min-height:40px;font-size:12px}.wnm{flex-wrap:nowrap}
 }
 #ti.locked .imv{display:none}#ilock{display:inline-flex;align-items:center;gap:6px}#ti.locked .head .seg{margin-left:auto}
-.fbar,.fbar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:auto;max-width:calc(100vw - 24px);background:var(--tx);border:0;border-radius:999px;padding:6px 6px 6px 16px!important;flex-wrap:nowrap;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:opacity .18s,transform .18s}
+.fbar,.fbar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:auto;max-width:calc(100vw - 24px);background:var(--pill);border:1px solid var(--pillbd);border-radius:999px;padding:5px 5px 5px 16px!important;flex-wrap:nowrap;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:opacity .18s,transform .18s}
+:root{--pill:#111827;--pillbd:#111827;--pilltx:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pill:#1f2531;--pillbd:#2f3746;--pilltx:#e6e9ef}}:root[data-theme="dark"]{--pill:#1f2531;--pillbd:#2f3746;--pilltx:#e6e9ef}
 .fbar.off{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(12px)}
-.fbar #dirty{color:var(--card)!important;font-size:13px;font-weight:600;white-space:nowrap;order:1}.fbar #dirty:empty{display:none}
+.fbar #dirty{color:var(--pilltx)!important;font-size:13px;font-weight:600;white-space:nowrap;order:1}.fbar #dirty:empty{display:none}
 .fbar #gsave{order:2;border-radius:999px;min-height:36px;padding:0 16px;font-size:13px;white-space:nowrap}
 .fbar #gmsg{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);flex:none;min-width:0;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:13px;text-align:center}.fbar #gmsg:empty,.fbar #gmsg.old{display:none}
 /* watchlist phone spacing */
