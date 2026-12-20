@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Stock Alert Builder</title>
-<meta name="claude:search" content="A stock alert builder and dashboard. Add tickers, add one-line alerts (price level, RSI, moving averages, crossovers, MACD, big moves, new highs and lows, Bollinger bands, custom rules), set notification frequency and priority, add buy price with take-profit, stop-loss and trailing stop, and see company facts, current values, past trigger counts and alert history.">
+<meta name="claude:search" content="A stock alert builder and dashboard with position tracking (buys, sells, commissions, average cost in CAD or USD). Add tickers, add one-line alerts (price level, RSI, moving averages, crossovers, MACD, big moves, new highs and lows, Bollinger bands, custom rules), set notification frequency and priority, add buy price with take-profit, stop-loss and trailing stop, and see company facts, current values, past trigger counts and alert history.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stock Alerts"><meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
 <style>
@@ -114,11 +114,14 @@ details[open]>summary::before{transform:rotate(45deg)}
  table.st tr{padding:12px 16px}.st td{padding:3px 0}
  .row.head .row{margin-left:0!important;width:100%}.row.head .row button{flex:1;font-size:13px;padding:8px 6px;white-space:nowrap}
 }
+.pg{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}.pg .sb,.pg .stt b{white-space:normal!important}.pg .stt{min-width:0}
+@media (max-width:640px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style></head><body><main>
 <h1>Stock Alert Builder</h1>
 <p class="s">Your stocks at a glance are first. Below them, add stocks and set their alerts, then press <b>Save to GitHub</b> in the bar at the bottom of the screen.</p>
 <div class="card"><div class="row head"><h2>Your stocks at a glance</h2><div class="row" style="margin-left:auto"><button class="g" id="aexp">Show alerts</button><button class="g" id="acol">Hide alerts</button><button class="g" id="rf">Refresh values</button></div></div>
 <div id="asof" class="mu" style="font-size:13px;margin:4px 0 8px"></div>
+<div id="pfbox" hidden><div class="row" style="align-items:flex-end;margin:8px 0"><h3 style="margin:0 12px 0 0;font-size:16px">Portfolio</h3><label>Show in<select id="disp"><option>CAD</option><option>USD</option></select></label><label>USD to CAD rate<input id="fxin" type="number" step="any" inputmode="decimal"></label><button class="g" id="fxlive" hidden>Use live rate</button><small id="fxn" class="mu"></small></div><div id="pft" style="margin-bottom:16px"></div></div>
 <div id="sum"></div></div>
 <div class="card"><h2>1. Your stocks</h2>
 <div class="row"><input id="sym" placeholder="Ticker, e.g. PLTR" style="width:150px" autocapitalize="characters">
@@ -150,10 +153,10 @@ function trim(x){return x.trim()}function uid(){return Math.random().toString(36
 function sel(o,v,a){return'<select '+a+'>'+o.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==v?' selected':'')+'>'+esc(x[1])+'</option>'}).join("")+'</select>'}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function newLine(type){var f={};CT[type][3].forEach(function(q){f[q[0]]=q[2]});return{id:uid(),type:type,on:true,f:f,n:"rearm",ev:60,p:"default",note:""}}
-function newStock(sym,starter){var t={sym:sym,en:true,mode:"separate",cn:"rearm",cp:"default",open:true,pos:{e:"",sh:"",d:"",tp:"",sl:"",tr:"",pn:"rearm"},ls:[]};
+function newStock(sym,starter){var t={sym:sym,en:true,mode:"separate",cn:"rearm",cp:"default",open:true,pos:PD(),ls:[]};
 if(starter)[["rsi",{}],["rsi",{direction:"above",level:70}],["crossover",{}],["macd",{}],["move",{}]].forEach(function(x){var l=newLine(x[0]);Object.assign(l.f,x[1]);t.ls.push(l)});return t}
 function cloneLs(src){return JSON.parse(JSON.stringify(src)).map(function(l){l.id=uid();return l})}
-function cnt(t){var p=t.pos;return t.ls.filter(function(x){return x.on}).length+(+p.e>0?(+p.tp>0)+(+p.sl>0)+(+p.tr>0):0)}
+function cnt(t){var p=t.pos,E=eff(t);return t.ls.filter(function(x){return x.on}).length+(+E.e>0?(+p.tp>0)+(+p.sl>0)+(+p.tr>0):0)}
 var MIG={price_above:["price",{direction:"above",trigger:"while"}],price_below:["price",{direction:"below",trigger:"while"}],price_cross_above:["price",{direction:"above",trigger:"cross"}],price_cross_below:["price",{direction:"below",trigger:"cross"}],rsi_overbought:["rsi",{direction:"above"}],rsi_oversold:["rsi",{direction:"below"}],golden_cross:["crossover",{direction:"above",ma:"sma"}],death_cross:["crossover",{direction:"below",ma:"sma"}],price_cross_above_sma:["average",{direction:"above",ma:"sma",trigger:"cross"}],price_cross_below_sma:["average",{direction:"below",ma:"sma",trigger:"cross"}],price_cross_above_ema:["average",{direction:"above",ma:"ema",trigger:"cross"}],price_cross_below_ema:["average",{direction:"below",ma:"ema",trigger:"cross"}],uptrend_filter:["average",{direction:"above",ma:"sma",trigger:"while"}],downtrend_filter:["average",{direction:"below",ma:"sma",trigger:"while"}],macd_cross_up:["macd",{direction:"above"}],macd_cross_down:["macd",{direction:"below"}],pct_up:["move",{direction:"up"}],pct_down:["move",{direction:"down"}],new_high:["extreme",{direction:"high"}],new_low:["extreme",{direction:"low"}],bollinger_upper:["bands",{direction:"above"}],bollinger_lower:["bands",{direction:"below"}]};
 function migrate(o){var n={v:2,iv:o.iv||"1d",t:[]};o.t.forEach(function(t){var u=newStock(t.sym,false);u.en=t.en!==false;u.mode=t.mode||"separate";
 Object.keys(t.a||{}).forEach(function(k){var a=t.a[k],m=MIG[k];if(!a.on||!m)return;var l=newLine(m[0]);Object.assign(l.f,m[1]);Object.keys(a.p||{}).forEach(function(q){var nm=q=="value"?"level":q;if(nm in l.f)l.f[nm]=a.p[q]});u.ls.push(l)});
@@ -161,6 +164,64 @@ if(t.cu&&t.cu.trim()){var l=newLine("custom");l.f.rules=t.cu;l.f.match=t.cm||"al
 function collapse(){S.t.forEach(function(t){t.open=false;t.aopen=false})}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.v==2){S=d;return}}
 r=localStorage.getItem("alertBuilderV1");if(r){var o=JSON.parse(r);if(o&&o.t)S=migrate(o)}}catch(e){}}
+
+/* ---------- positions: trades, cost per share, profit ---------- */
+function feeFor(r,g){var v=+r.v||0;return r.t=="pct"?g*v/100:v}
+function n4(v){return String(+(+v).toFixed(4))}
+function mny(v,cur,sg){if(v==null||isNaN(v))return"–";try{return new Intl.NumberFormat("en-CA",{style:"currency",currency:cur,signDisplay:sg?"exceptZero":"auto"}).format(v)}catch(e){return(v<0?"-":"")+cur+" "+Math.abs(v).toFixed(2)}}
+function sgnS(v,cur){return'<span class="'+(v>=0?"up":"dn")+'">'+mny(v,cur,true)+'</span>'}
+function PD(){return{e:"",sh:"",d:"",tp:"",sl:"",tr:"",pn:"rearm",cur:"USD",m:"acb",fbt:"flat",fbv:"",fst:"flat",fsv:"",px:"",trades:[]}}
+function pfees(p){return{buy:{t:p.fbt||"flat",v:p.fbv},sell:{t:p.fst||"flat",v:p.fsv}}}
+function pcalc(p){var F=pfees(p),tr=(p.trades||[]).map(function(t,i){return{t:t,i:i}}).sort(function(a,b){return a.t.date<b.t.date?-1:a.t.date>b.t.date?1:a.i-b.i}).map(function(x){return x.t});
+var sh=0,acb=0,real=0,fees=0,fb=0,fs=0,bought=0,sold=0,rows=[],err=[],first="";
+tr.forEach(function(t){var n=+t.sh,px=+t.px,gross=n*px,hf=t.fee!==""&&t.fee!=null,fee=hf?+t.fee:feeFor(F[t.side],gross);
+if(t.side=="buy"){if(!first)first=t.date;acb+=gross+fee;sh+=n;bought+=n;fees+=fee;fb+=fee;rows.push({t:t,fee:fee,amt:gross+fee,sh:sh,avg:acb/sh})}
+else{if(n>sh+1e-9){err.push("The sell on "+t.date+" is for "+n4(n)+" shares but you held "+n4(sh)+" then. It is left out of the math.");rows.push({t:t,fee:fee,amt:gross-fee,sh:sh,avg:sh?acb/sh:0,bad:true});return}
+var avg=acb/sh,cost=avg*n,proc=gross-fee;real+=proc-cost;acb-=cost;sh-=n;sold+=n;fees+=fee;fs+=fee;if(sh<1e-9){sh=0;acb=0}rows.push({t:t,fee:fee,amt:proc,real:proc-cost,sh:sh,avg:sh?acb/sh:0})}});
+var cin=0,rec=0;rows.forEach(function(r){if(r.bad)return;if(r.t.side=="buy")cin+=r.amt;else rec+=r.amt;r.navg=r.sh?(cin-rec)/r.sh:0});
+var m=p.m=="cash",cash=cin-rec,ab=m?cash:acb;
+return{sh:sh,acb:ab,avg:sh?ab/sh:0,m:m,rec:rec,real:real,fees:fees,fb:fb,fs:fs,bought:bought,sold:sold,rows:rows,err:err,first:first}}
+function pstats(p,c,px){var F=pfees(p),mv=c.sh*px,sf=c.sh?feeFor(F.sell,mv):0,un=mv-c.acb,be=null;
+if(c.sh){be=F.sell.t=="pct"?c.acb/(c.sh*(1-(+F.sell.v||0)/100)):(c.acb+(+F.sell.v||0))/c.sh}
+return{mv:mv,sf:sf,un:un,unp:c.acb>0?un/c.acb*100:null,unNet:un-sf,be:be,total:c.m?(mv-sf-c.acb):c.real+un-sf}}
+function eff(t){var p=t.pos;if(p.trades&&p.trades.length){var c=pcalc(p);return{e:c.sh>0&&c.avg>0?+c.avg.toFixed(4):"",sh:c.sh>0?+c.sh.toFixed(4):"",d:c.first||"",auto:true}}return{e:p.e,sh:p.sh,d:p.d,auto:false}}
+function fxNow(){return +S.fx>0?+S.fx:(ST&&+ST.fx>0?+ST.fx:null)}
+function pxFor(t){var p=t.pos;if(+p.px>0)return +p.px;var s=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()];return s&&s.price!=null?s.price:null}
+function alt1(v,cur,sg){var fx=fxNow();if(!fx)return"";var o=cur=="USD"?"CAD":"USD";return mny(cur=="USD"?v*fx:v/fx,o,sg)+(o=="CAD"?" CAD":"")}
+function posStats(t,s){var p=t.pos;if(!(p.trades&&p.trades.length))return"";var c=pcalc(p),px=pxFor(t),u=p.cur||"USD",st=px!=null?pstats(p,c,px):null,g="";
+var A=function(v,sg){var a=alt1(v,u,sg);return a?sb(a):""};
+g+=stat("Shares held",n4(c.sh),sb("bought "+n4(c.bought)+" · sold "+n4(c.sold)));
+g+=stat(c.m?"Net cost / share":"Average cost / share",c.sh?mny(c.avg,u):"–",sb(c.m?"buys − sell proceeds, ÷ shares held":"includes commissions")+(c.sh?A(c.avg):""));
+if(st){g+=stat("Market value",mny(st.mv,u),sb("at "+mny(px,u)+(+p.px>0?" (your price)":""))+A(st.mv));
+g+=stat("Unrealized P/L",c.sh?sgnS(st.un,u)+(st.unp==null?"":" "+pct(st.unp)):"–",c.sh?sb("after sell fee "+sgnS(st.unNet,u))+A(st.un,1):"");
+g+=stat("Break-even",st.be==null?"–":mny(st.be,u),st.be?sb("price is "+pct((px/st.be-1)*100)+" vs break-even"):"")}
+g+=c.m?stat("Cash taken out",mny(c.rec,u),sb("sell proceeds after fees")+A(c.rec)):stat("Realized P/L",sgnS(c.real,u),sb("from "+n4(c.sold)+" shares sold")+A(c.real,1));
+if(st)g+=stat("Total P/L",sgnS(st.total,u),sb("realized + unrealized")+A(st.total,1));
+g+=stat("Commissions paid",mny(c.fees,u),sb("buys "+mny(c.fb,u)+" · sells "+mny(c.fs,u)));
+return(c.err.length?'<div class="callout"><b>Check your trades</b><ul class="sm">'+c.err.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div>':"")+'<div class="gr pg">'+g+'</div>'}
+function pfUpdate(){var L=S.t.filter(function(t){return t.pos.trades&&t.pos.trades.length}),box=$("pfbox");box.hidden=!L.length;if(!L.length)return;
+var d=S.disp,fx=fxNow(),mv=0,cb=0,un=0,rl=0,miss=0,nofx=false;
+var cv=function(v,cur){if(cur==d)return v;if(!fx){nofx=true;return 0}return d=="CAD"?v*fx:v/fx};
+L.forEach(function(t){var p=Object.assign({},t.pos,{m:"acb"}),c=pcalc(p),px=pxFor(t),u=p.cur||"USD";if(px==null){miss++;return}var s=pstats(p,c,px);
+mv+=cv(s.mv,u);cb+=cv(c.acb,u);un+=cv(s.un,u);rl+=cv(c.real,u)});
+var o=d=="CAD"?"USD":"CAD",A=function(v,sg){return fx?sb(mny(d=="CAD"?v/fx:v*fx,o,sg)+(o=="CAD"?" CAD":"")):""},unp=cb>0?un/cb*100:null;
+$("disp").value=d;var fi=$("fxin");if(document.activeElement!==fi)fi.value=S.fx!==""&&S.fx!=null?S.fx:(ST&&ST.fx?ST.fx:"");
+$("fxlive").hidden=!(ST&&ST.fx&&+S.fx>0);
+$("fxn").textContent=+S.fx>0?"Your rate"+(ST&&ST.fx?" (live: "+ST.fx+")":""):ST&&ST.fx?"Live rate":"No live rate yet. Type one.";
+$("pft").innerHTML=(nofx?'<div class="callout">Some positions are in the other currency. Type an exchange rate to include them.</div>':"")+'<div class="gr">'+
+stat("Market value",mny(mv,d),A(mv))+stat("Cost basis",mny(cb,d),sb("average cost (ACB)")+A(cb))+stat("Unrealized P/L",sgnS(mv?un:0,d)+(unp==null?"":" "+pct(unp)),A(un,1))+stat("Realized P/L",sgnS(rl,d),A(rl,1))+'</div>'+
+(miss?'<small class="mu">'+miss+' position'+(miss==1?"":"s")+' left out until a price is available.</small>':'')+'<small class="mu">Totals use average cost for every position and convert at the rate above. Currency gains since you bought are not included.</small>'}
+function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function addTrade(i){var t=S.t[i],g=function(k){return $(k+i)},m=g("tms"),sh=+g("tsh").value,px=g("tpx").value,date=g("tdt").value,side=g("tsd").value,fe=g("tfe").value;
+if(!date||!(sh>0)||px===""||+px<0){m.textContent="Enter a date, shares above zero, and a price.";return}
+t.pos.trades=t.pos.trades||[];t.pos.trades.push({id:uid(),date:date,side:side,sh:sh,px:+px,fee:fe===""?"":+fe});
+if(side=="sell"&&pcalc(t.pos).err.length){t.pos.trades.pop();m.textContent="You can\u2019t sell more shares than you held on that date.";return}
+t.pos.po=true;render()}
+function tradeRows(i,p){var c=pcalc(p),u=p.cur||"USD";if(!c.rows.length)return'<small class="mu">No trades yet. Add your first buy below. Sell alerts then use your cost per share automatically.</small>';
+return'<div class="tw"><table class="st"><thead><tr><th>Date</th><th>Side</th><th>Shares</th><th>Price</th><th>Fee</th><th>Amount</th><th>Result</th><th></th></tr></thead><tbody>'+c.rows.map(function(r){var t=r.t,b=t.side=="buy",
+res=r.bad?'<span class="dn">not counted</span>':p.m=="cash"?"net cost "+mny(r.navg,u)+" · "+n4(r.sh)+" held":b?"avg "+mny(r.avg,u)+" · "+n4(r.sh)+" held":sgnS(r.real,u)+" realized · "+n4(r.sh)+" held";
+return'<tr>'+td("Date",esc(t.date))+td("Side",b?"Buy":"Sell")+td("Shares",n4(t.sh))+td("Price",mny(+t.px,u))+td("Fee",mny(r.fee,u)+(t.fee===""?' <span class="sb" style="display:inline">auto</span>':''))+td("Amount",mny(r.amt,u))+td("Result",res)+
+'<td><button class="g" data-delt="'+i+','+t.id+'" aria-label="Delete this trade">×</button></td></tr>'}).join("")+'</tbody></table></div>'}
 
 /* ---------- editor ---------- */
 function fld(q,v,i,l){var a='data-i="'+i+'" data-l="'+l+'" data-f="'+q[0]+'"';
@@ -175,10 +236,22 @@ return'<div class="ln'+(x.on?'':' off')+'"><div class="row"><input type="checkbo
 '<button class="g" data-dl="'+i+','+l+'">×</button></div><div class="row sub">'+(x.type=="reminder"?'':'<label>Notify'+sel(NOTIFY,x.n,b+'data-c="n"')+'</label>'+
 (x.n=="repeat"?'<label>Every (min)<input type="number" '+b+'data-c="ev" value="'+esc(x.ev)+'"></label>':''))+
 '<label>Priority'+sel(PRIO,x.p,b+'data-c="p"')+'</label><label style="flex:1;min-width:130px">Note on the alert<input '+b+'data-c="note" value="'+esc(x.note)+'" placeholder="e.g. sell half" style="width:100%"></label></div>'+(x.type=="reminder"?'<small>Sent once a day, at the first check that day. Reminders due on a weekend go out the Friday before.</small>':'')+'</div>'}
-function posHtml(t,i){var p=t.pos,a=function(k){return'data-i="'+i+'" data-pos="'+k+'"'},nu=function(l,k){return'<label>'+l+'<input type="number" inputmode="decimal" step="any" '+a(k)+' value="'+esc(p[k])+'"></label>'};
-return'<details class="sub2"'+((p.e||p.tp||p.sl||p.tr)?' open':'')+'><summary><b>Position and sell alerts</b></summary><div class="row" style="margin-top:8px;align-items:flex-end">'+
-nu("Buy price $","e")+nu("Shares","sh")+'<label>Buy date<input type="date" '+a("d")+' value="'+esc(p.d)+'"></label>'+nu("Take profit %","tp")+nu("Stop loss %","sl")+nu("Trailing stop %","tr")+
-'<label>Notify'+sel(NOTIFY,p.pn,a("pn"))+'</label></div><small>Leave a % blank to switch it off. Sell alerts always notify on their own at high priority. The trailing stop follows the highest price since your buy date.</small></details>'}
+function posHtml(t,i){var p=t.pos,has=!!(p.trades&&p.trades.length),E=eff(t),a=function(k){return'data-i="'+i+'" data-pos="'+k+'"'},
+nu=function(l,k){return'<label>'+l+'<input type="number" inputmode="decimal" step="any" '+a(k)+' value="'+esc(p[k])+'"></label>'},
+ro=function(l,v,ty){return'<label>'+l+'<input type="'+ty+'" disabled value="'+esc(v)+'"></label>'},
+fe=function(k,l){var ty=p["f"+k+"t"];return'<label>'+l+' commission'+sel([["flat","Flat amount"],["pct","% of trade"]],ty,a("f"+k+"t"))+'</label><label>'+(ty=="pct"?"Percent":"Amount")+'<input type="number" inputmode="decimal" step="any" min="0" '+a("f"+k+"v")+' value="'+esc(p["f"+k+"v"])+'"></label>'},
+lv=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()],lp=lv&&lv.price!=null?lv.price:null,u=p.cur||"USD";
+return'<details class="sub2" data-sub="'+i+'"'+((p.e||p.tp||p.sl||p.tr||has||p.po)?' open':'')+'><summary><b>Position, trades and sell alerts</b></summary>'+
+'<div class="row" style="margin-top:8px"><b style="font-size:13px">Your trades</b></div><div class="row" style="align-items:flex-end;margin-top:8px">'+
+'<label>Currency'+sel([["USD","USD"],["CAD","CAD"]],u,a("cur"))+'</label><label>Cost method'+sel([["acb","Average cost (ACB)"],["cash","Net cash (sells reduce cost)"]],p.m,a("m"))+'</label>'+fe("b","Buy")+fe("s","Sell")+
+'<label>Current price ('+u+')<input type="number" inputmode="decimal" step="any" min="0" '+a("px")+' style="width:130px" value="'+esc(p.px)+'" placeholder="'+(lp!=null?"live "+fmtn(lp):"live price")+'"></label>'+(+p.px>0?'<button class="g" data-pxlive="'+i+'">Use live price</button>':'')+'</div>'+
+'<small>A trade with a blank commission uses the rate above. Type a fee on a trade to lock it. Leave the price blank to use the live price from your last run.</small>'+
+'<div class="row" style="align-items:flex-end;margin-top:12px"><label>Date<input type="date" id="tdt'+i+'" value="'+today()+'"></label><label>Buy or sell<select id="tsd'+i+'"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>'+
+'<label>Shares<input type="number" inputmode="decimal" step="any" min="0" id="tsh'+i+'"></label><label>Price ('+u+')<input type="number" inputmode="decimal" step="any" min="0" id="tpx'+i+'"></label><label>Commission<input type="number" inputmode="decimal" step="any" min="0" id="tfe'+i+'" placeholder="auto"></label><button data-addt="'+i+'">+ Add trade</button></div>'+
+'<small id="tms'+i+'" role="status"></small><div style="margin-top:8px">'+tradeRows(i,p)+'</div>'+
+'<div class="row" style="margin:16px 0 0;align-items:flex-end"><b style="font-size:13px;flex:1 1 100%">Sell alerts</b>'+
+(has?ro("Cost / share",E.e===""?"":E.e,"number")+ro("Shares held",E.sh===""?"":E.sh,"number")+ro("First buy",E.d,"date"):nu("Buy price $","e")+nu("Shares","sh")+'<label>Buy date<input type="date" '+a("d")+' value="'+esc(p.d)+'"></label>')+nu("Take profit %","tp")+nu("Stop loss %","sl")+nu("Trailing stop %","tr")+
+'<label>Notify'+sel(NOTIFY,p.pn,a("pn"))+'</label></div><small>'+(has?'With trades entered, sell alerts use your cost per share ('+(p.m=="cash"?"net cash":"average cost")+') and your first buy date. ':'')+'Leave a % blank to switch it off. Sell alerts always notify on their own at high priority. The trailing stop follows the highest price since your buy date.</small></details>'}
 function card(t,i){var a='data-i="'+i+'" ';
 var cb='<div class="row" style="margin:10px 0"><span class="mu">Notify me:</span>'+sel([["separate","for each alert on its own"],["all","only when ALL alerts are true together"],["any","when ANY alert is true (one message)"]],t.mode,a+'data-s="mode"')+
 (t.mode!="separate"?'<label>How often'+sel(NOTIFY,t.cn,a+'data-s="cn"')+'</label><label>Priority'+sel(PRIO,t.cp,a+'data-s="cp"')+'</label>':'')+'</div>'+(t.mode!="separate"?'<small>Custom rules, reminders and sell alerts still notify on their own.</small>':'');
@@ -196,7 +269,7 @@ function nv(v,d){return v===""||isNaN(+v)?d:+v}
 function gen(){var s="settings:\n  interval: "+S.iv+"\n  period: "+(S.iv=="1d"?"2y":"60d")+"\n\ntickers:\n";
 S.t.forEach(function(t){s+="  "+JSON.stringify(t.sym)+":\n    enabled: "+t.en+"\n    combine: "+t.mode+"\n";
 if(t.mode!="separate")s+="    notify: "+t.cn+"\n    priority: "+t.cp+"\n";
-var p=t.pos;if(+p.e>0&&(+p.tp>0||+p.sl>0||+p.tr>0)){s+="    position:\n      entry_price: "+(+p.e)+"\n"+(+p.sh>0?"      shares: "+(+p.sh)+"\n":"")+(p.d?"      entry_date: "+JSON.stringify(p.d)+"\n":"")+(+p.tp>0?"      take_profit_pct: "+(+p.tp)+"\n":"")+(+p.sl>0?"      stop_loss_pct: "+(+p.sl)+"\n":"")+(+p.tr>0?"      trailing_stop_pct: "+(+p.tr)+"\n":"")+"      notify: "+p.pn+"\n      priority: high\n"}
+var p=t.pos,E=eff(t);if(+E.e>0&&(+p.tp>0||+p.sl>0||+p.tr>0)){s+="    position:\n      entry_price: "+(+E.e)+"\n"+(+E.sh>0?"      shares: "+(+E.sh)+"\n":"")+(E.d?"      entry_date: "+JSON.stringify(E.d)+"\n":"")+(+p.tp>0?"      take_profit_pct: "+(+p.tp)+"\n":"")+(+p.sl>0?"      stop_loss_pct: "+(+p.sl)+"\n":"")+(+p.tr>0?"      trailing_stop_pct: "+(+p.tr)+"\n":"")+"      notify: "+p.pn+"\n      priority: high\n"}
 if(!t.ls.length)s+="    alerts: []\n";else{s+="    alerts:\n";t.ls.forEach(function(x){var R=[];if(x.type=="custom")R=String(x.f.rules).split("\n").map(trim).filter(Boolean);
 s+="      - id: "+x.id+"\n        type: "+x.type+"\n        active: "+(x.on&&(x.type!="custom"||R.length>0)&&(x.type!="reminder"||x.f.event!="date"||!!x.f.date))+"\n";
 CT[x.type][3].forEach(function(q){var v=x.f[q[0]];if(q[1]=="text")s+="        rules:"+(R.length?"\n"+R.map(function(r){return"          - "+JSON.stringify(r)}).join("\n"):" []")+"\n";else s+="        "+q[0]+": "+(q[1]=="num"?nv(v,q[2]):(q[1]=="line"||q[1]=="date")?JSON.stringify(String(v)):v)+"\n"});
@@ -206,18 +279,21 @@ $("out").value=S.t.length?s:"# Add a stock to get started.\n";save();story();bad
 
 /* ---------- events ---------- */
 function ch(e){var el=e.target,d=el.dataset;if(d.i===undefined)return;var t=S.t[+d.i],x=d.l!==undefined?t.ls[+d.l]:null,v=el.type=="checkbox"?el.checked:el.value,re=false;
-if(d.pos)t.pos[d.pos]=v;else if(d.f){x.f[d.f]=v;if(d.f=="event"&&e.type=="change")re=true}
+if(d.pos){t.pos[d.pos]=v;re=e.type=="change"&&["m","fbt","fst","cur","px"].indexOf(d.pos)>=0}else if(d.f){x.f[d.f]=v;if(d.f=="event"&&e.type=="change")re=true}
 else if(d.c){if(d.c=="type"){var nl=newLine(v);["id","on","n","ev","p","note"].forEach(function(k){nl[k]=x[k]});t.ls[+d.l]=nl;re=e.type=="change"}
 else{x[d.c]=v;re=e.type=="change"&&(d.c=="n"||d.c=="on")}}
 else if(d.s){t[d.s]=v;re=e.type=="change"&&d.s=="mode"}
 if(re)render();else gen()}
 document.addEventListener("input",ch);document.addEventListener("change",ch);
-document.addEventListener("toggle",function(e){var d=e.target.dataset;if(d&&d.det!==undefined){S.t[+d.det].open=e.target.open;save()}else if(d&&d.ad!==undefined){S.t[+d.ad].aopen=e.target.open;save()}},true);
+document.addEventListener("toggle",function(e){var d=e.target.dataset;if(d&&d.det!==undefined){S.t[+d.det].open=e.target.open;save()}else if(d&&d.ad!==undefined){S.t[+d.ad].aopen=e.target.open;save()}else if(d&&d.sub!==undefined){S.t[+d.sub].pos.po=e.target.open;save()}},true);
 document.addEventListener("click",function(e){var d=e.target.dataset;
 if(d.mv){e.preventDefault();var q=d.mv.split(","),i0=+q[0],j0=i0+ +q[1];if(j0>=0&&j0<S.t.length){var x0=S.t[i0];S.t[i0]=S.t[j0];S.t[j0]=x0;render()}}
 else if(d.del!==undefined){e.preventDefault();S.t.splice(+d.del,1);render()}
 else if(d.dl){var a=d.dl.split(",");S.t[+a[0]].ls.splice(+a[1],1);render()}
 else if(d.add!==undefined){S.t[+d.add].ls.push(newLine($("ty"+d.add).value));render()}
+else if(d.addt!==undefined){e.preventDefault();addTrade(+d.addt)}
+else if(d.delt){e.preventDefault();var q2=d.delt.split(","),tp=S.t[+q2[0]].pos;tp.trades=tp.trades.filter(function(x){return x.id!=q2[1]});render()}
+else if(d.pxlive!==undefined){e.preventDefault();S.t[+d.pxlive].pos.px="";render()}
 else if(d.cp!==undefined){var src=S.t[+d.cp],v=document.querySelector('[data-cps="'+d.cp+'"]').value;if(v==="")return;
 var tg=v==="all"?S.t.filter(function(x){return x!==src}):[S.t[+v]];tg.forEach(function(x){x.ls=cloneLs(src.ls);x.mode=src.mode;x.cn=src.cn;x.cp=src.cp});
 render();gst("Copied "+src.sym+"’s alerts to "+tg.map(function(x){return x.sym}).join(", ")+".")}});
@@ -244,7 +320,7 @@ function b64d(t){return decodeURIComponent(escape(atob(t.replace(/\s/g,""))))}
 function gh(path,o){o=o||{};o.headers=Object.assign({"Authorization":"Bearer "+G.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},o.h||{});delete o.h;
 if(o.body)o.headers["Content-Type"]="application/json";return fetch("https://api.github.com/repos/"+G.repo+path,o)}
 async function emsg(r){try{return r.status+" "+(await r.json()).message}catch(e){return r.status}}
-function sig(){return JSON.stringify(S,function(k,v){return k==="open"||k==="aopen"?undefined:v})}
+function sig(){return JSON.stringify(S,function(k,v){return k==="open"||k==="aopen"||k==="po"?undefined:v})}
 function badge(){var el=$("dirty");if(snap===null){el.textContent="";return}var d=sig()!==snap;el.textContent=d?"● Unsaved changes":"✓ Saved";el.style.color=d?"#b45309":"#15803d"}
 async function pull(){if(!rd())return;gst("Loading...");
 try{var r=await gh("/contents/builder-state.json?ref="+encodeURIComponent(G.branch));
@@ -285,7 +361,7 @@ var TILES=[["day","Day range",1,"Price and trading"],["wk52","52-week range",1,"
 ["beta","Beta (market sensitivity)",1,"Risk and sentiment"],["short","Short interest",0,"Risk and sentiment"],
 ["rating","Analyst rating",1,"Analysts"],["target","Analyst price target",1,"Analysts"],
 ["sma50","50-day average",1,"Technicals"],["sma200","200-day average",1,"Technicals"],["rsi","RSI(14)",1,"Technicals"]];
-function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.t.forEach(function(t){t.pos=t.pos||{e:"",sh:"",d:"",tp:"",sl:"",tr:"",pn:"rearm"}})}
+function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.fx=S.fx||"";S.t.forEach(function(t){t.pos=Object.assign(PD(),t.pos||{})})}
 function tilesUI(){var g="",o="";TILES.forEach(function(t){if(t[3]!=g){if(g)o+='</div>';g=t[3];o+='<div class="tg">'+g+'</div><div class="tgrid">'}o+='<label class="row"><input type="checkbox" data-tile="'+t[0]+'"'+(S.tiles[t[0]]?' checked':'')+'> '+esc(t[1])+'</label>'});
 $("tiles").innerHTML=o+'</div>';tcount()}
 function tcount(){var n=TILES.filter(function(t){return S.tiles[t[0]]}).length;$("tcount").textContent=" · "+n+" of "+TILES.length+" shown"}
@@ -342,10 +418,10 @@ if(!ST)return{h:'<tr>'+A+D("Now")+D("Trigger")+D("Gap")+E+P+'</tr>',hit:null};
 if(!e||!ok)return{h:'<tr>'+A+D("Now")+D("Trigger")+td("Gap","updates next run","mu")+td("Status",'<span class="chip c-new">New</span>')+P+'</tr>',hit:null};
 if(!c)return{h:'<tr>'+A+D("Now")+D("Trigger")+td("Gap","not enough data","mu")+E+P+'</tr>',hit:null};
 var j=judge(c);return{h:'<tr>'+A+td("Now","<b>"+fmtn(c.now)+"</b>")+td("Trigger",OPS[c.op]+" "+fmtn(c.lim))+td("Gap",j[2],"mu")+td("Status",'<span class="chip c-'+j[0]+'">'+j[1]+'</span>')+P+'</tr>',hit:c.hit}}
-function posRows(t,s){var p=t.pos,e=+p.e,o=[];if(!(e>0))return o;
+function posRows(t,s){var p=t.pos,e=+eff(t).e,o=[];if(!(e>0))return o;
 [["tp","Take profit +"],["sl","Stop loss −"],["tr","Trailing stop "]].forEach(function(m){var pc=+p[m[0]];if(!(pc>0))return;var id=m[0]=="tr"?"trail":m[0],en=s&&s.lines[id],ok=en&&+en.fields.pct===pc&&+en.fields.entry===e;
 o.push(row(m[1]+pc+"%"+(id=="trail"?" from peak":""),ok&&en.conds[0],en,ok,""))});return o}
-function posLine(t,s){var p=t.pos,e=+p.e;if(!(e>0))return"";var h='<div class="pl"><b>Position</b> '+(+p.sh>0?(+p.sh)+' shares @ ':'@ ')+'$'+fmtn(e);
+function posLine(t,s){var p=t.pos,E=eff(t),e=+E.e;if(!(e>0))return"";var h='<div class="pl"><b>Position</b> '+(+E.sh>0?(+E.sh)+' shares @ ':'@ ')+'$'+fmtn(e);
 if(s&&s.pos)h+=' · now '+pct(s.pos.pct)+(s.pos.pnl!=null?' ('+(s.pos.pnl>=0?'+':'−')+'$'+fmtn(Math.abs(s.pos.pnl))+')':'');
 if(+p.tp>0)h+=' · take profit $'+fmtn(e*(1+p.tp/100));if(+p.sl>0)h+=' · stop $'+fmtn(e*(1-p.sl/100));
 if(+p.tr>0&&s&&s.pos&&s.pos.peak)h+=' · trailing stop $'+fmtn(s.pos.peak*(1-p.tr/100))+' (peak $'+fmtn(s.pos.peak)+')';return h+'</div>'}
@@ -363,7 +439,7 @@ var n=r.days,when=n<0?"passed":n==0?"today":"in "+n+" day"+(n==1?"":"s"),st=r.hi
 return{h:'<tr>'+A+td("Date","<b>"+fd(r.date)+"</b>")+td("Remind",nd(x.f.days).split(",").map(function(z){return z==="0"?"day of":z+" d before"}).join(", "))+td("Gap",when,"mu")+td("Status",'<span class="chip c-'+st[0]+'">'+st[1]+'</span>')+Z+'</tr>',hit:r.hit}}
 function stockCard(t,sy,s,inf,n){var hd='<div class="sh"><b style="font-size:16px">'+esc(t.sym)+'</b>'+(inf.name?'<span class="mu">'+esc(inf.name)+'</span>':'')+
 (s?'<span class="px">$'+fmtn(s.price)+'</span>'+pct(inf.chg_pct):'')+(inf.sector?'<span class="tag">'+esc(inf.sector)+'</span>':'')+(t.en?'':'<span class="tag">paused</span>')+'</div>',h="",ah="",rws=[],th=0,kn=0;
-if(s)h+=infoGrid(inf,s.price);h+=posLine(t,s);
+if(s)h+=infoGrid(inf,s.price);h+=posLine(t,s)+posStats(t,s);
 function add(o){rws.push(o.h);if(o.hit!==null){kn++;if(o.hit)th++}}
 if(!n)h+='<div class="mu">No alerts switched on yet.</div>';
 else{t.ls.forEach(function(x){if(!x.on)return;var e=s&&s.lines[x.id],ok=e&&same(e,x);
@@ -379,7 +455,7 @@ if(ah)h+='<details class="ad" data-ad="'+S.t.indexOf(t)+'"'+(t.aopen?' open':'')
 return'<div class="sc'+(t.en?'':' off')+(t.en&&th>0?' hot':'')+'">'+hd+'<div class="sbody">'+h+'</div></div>'}
 function asofText(){if(ST){var m=Math.round((Date.now()-new Date(ST.asof))/6e4);return"Values from the last scheduled run, "+(m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago")+" ("+new Date(ST.asof).toLocaleString()+")."+(lastChk?" Checked for updates at "+lastChk.toLocaleTimeString()+".":"")+" Prices only change when a new run finishes, so refreshing more often won’t make them newer. Today’s volume is partial until the market closes."}return G.token?"No values yet. They appear after your next scheduled run (needs the updated alerts.py).":"Connect GitHub above to see facts and current values next to each trigger."}
 function hist(){var h=ST&&ST.history||[];$("hist").innerHTML=h.length?h.slice().reverse().map(function(x){return'<div class="hi"><span class="mu">'+new Date(x.t).toLocaleString()+'</span> <b>'+esc(x.sym)+'</b> '+esc(x.name)+' <span class="mu">@ $'+fmtn(x.price)+(x.note?' · '+esc(x.note):'')+'</span></div>'}).join(""):'<span class="mu">'+(ST?'Nothing has fired yet.':'Connect GitHub above to see your alert history.')+'</span>'}
-function story(){var el=$("sum"),tot=0,pau=0,notes=[],html="",cap=S.iv=="1d"?480:290,u=S.iv=="1d"?"day":"hour";TR=0;$("asof").textContent=asofText();hist();
+function story(){var el=$("sum"),tot=0,pau=0,notes=[],html="",cap=S.iv=="1d"?480:290,u=S.iv=="1d"?"day":"hour";TR=0;$("asof").textContent=asofText();hist();pfUpdate();
 if(!S.t.length){el.innerHTML='<span class="mu">Add a stock to see it here.</span>';return}
 S.t.forEach(function(t,i){var sy=t.sym.toUpperCase(),s=ST&&ST.symbols&&ST.symbols[sy],inf=(s&&s.info)||{},n=cnt(t),h=$("hd"+i),c=$("n"+i);
 if(h)h.textContent=s?(inf.name?inf.name+" · ":"")+"$"+fmtn(s.price):"";if(c)c.textContent=n+" on";
@@ -391,5 +467,8 @@ var nd=need(t);if(nd+1>cap)notes.push(y+" uses a "+nd+"-"+u+" lookback, which ne
 var w=S.t.length-pau;
 el.innerHTML='<div class="row" style="gap:6px"><span class="chip c-wait">'+w+' watching</span><span class="chip c-wait">'+tot+' active alert'+(tot==1?'':'s')+'</span>'+(pau?'<span class="chip c-wait">'+pau+' paused</span>':'')+(ST?'<span class="chip '+(TR?'c-hit':'c-wait')+'">'+TR+' true right now</span>':'')+'</div>'+html+
 (notes.length?'<div class="callout"><b>Heads up</b><ul class="sm">'+notes.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul></div>':'')}
+$("disp").onchange=function(){S.disp=$("disp").value;gen()};
+$("fxin").oninput=function(){S.fx=$("fxin").value;gen()};
+$("fxlive").onclick=function(){S.fx="";gen()};
 load();fixS();collapse();gload();fill();render();if(G.repo&&G.token)pull().then(pullStatus);
 </script></body></html>
