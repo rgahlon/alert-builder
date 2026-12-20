@@ -226,10 +226,28 @@ tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10
 #ti .isec{margin:0 0 16px}#ti .row.head{margin:0 0 16px}#ti .row.head .row.hc{width:auto}
 #ti .imv{display:flex;gap:4px;margin-left:auto}#ti .imv button{min-height:32px;min-width:34px;padding:0 8px;font-size:12px}
 #ti .head .seg{margin-left:auto}#ti .head .seg+.imv{margin-left:0}
-#ti .fl>.seg{display:inline-flex!important;width:auto!important;align-self:flex-start}#ti .fl>.seg button{flex:none!important;padding:0 14px!important}#ti .gr{margin:0 0 16px}#ti .ch{margin:0 0 16px}
+#ti .ictl{align-items:center}#ti .ictl .seg{display:inline-flex}#ti .fl>.seg button{flex:none!important;padding:0 14px!important}#ti .gr{margin:0 0 16px}#ti .ch{margin:0 0 16px}
 #ti .sec2{margin:16px 0 8px;font-size:15px;font-weight:650}
 @media (max-width:760px){.iwfm{grid-template-columns:1fr 1fr}.ib{grid-template-columns:52px 1fr 124px;gap:8px}.ib .v{font-size:13px}
-#ti .row.head{flex-wrap:wrap}#ti .head .seg+.imv{margin-left:auto}#ti .head .seg{order:3;flex:1 1 100%;display:flex;margin-left:0}#ti .head .seg button{flex:1;padding:0 6px}#ti .row.head .row button{flex:1}#ti .row.head .imv button{flex:none}}
+#ti .ictl>.row:last-child{width:100%;margin-left:0!important}#ti .ictl>.row:last-child button{flex:1}#ti .row.head{flex-wrap:wrap}#ti .head .seg+.imv{margin-left:auto}#ti .head .seg{order:3;flex:1 1 100%;display:flex;margin-left:0}#ti .head .seg button{flex:1;padding:0 6px}#ti .row.head .row button{flex:1}#ti .row.head .imv button{flex:none}}
+
+.wsortm{display:none}
+@media (max-width:760px){
+.wsortm{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;color:var(--mu);font-weight:500}.wsortm select{flex:1;min-height:40px}
+.wadd input,.wadd select{flex:1 1 140px;width:auto!important}.wadd .wsp{display:none}.wadd button{flex:1 1 120px}
+.wtw{overflow:visible}table.wt{min-width:0;display:block}table.wt thead{display:none}table.wt tbody{display:block}
+table.wt tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;padding:14px 0;border-top:1px solid var(--bd);align-items:start}
+table.wt td{display:block;border:0;padding:0;text-align:left!important;white-space:normal;font-size:15px}
+table.wt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);font-weight:600;margin-bottom:2px}
+table.wt td.nmc{grid-column:1/-1}table.wt td .n{max-width:none}
+table.wt td.rg{grid-column:1/-1;order:5}table.wt td.sg{grid-column:1/-1;min-width:0;order:6}table.wt td.ac{order:7}table.wt td.rg .wrg{display:inline-block;vertical-align:middle;margin-right:10px}table.wt td.rg .n{display:inline}table.wt td.sg:empty{display:none}
+table.wt td.ac{grid-column:1/-1;display:flex;gap:8px}table.wt td.ac .wbtn{flex:1;min-height:40px}table.wt td.ac .wbtn+.wbtn{flex:none;width:48px}
+table.wt tr.wcat{display:block;padding:0;border-top:0;margin-top:14px}table.wt tr.wcat td{display:block;padding:10px 12px;border-radius:10px;border-top:0}
+table.wt tr.wcat .wcb{float:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}table.wt tr.wcat .wcb button{flex:1;min-height:36px;margin:0}
+table.wt tr.wempty,table.wt tr.wsoon{display:block}table.wt tr.wsoon td{margin-top:6px}table.wt tr.wsoon td[colspan]{grid-column:1/-1}
+.wnm{align-items:flex-start;gap:10px}.wnm>div:last-child{flex:1;min-width:0}.wnm b{font-size:17px}.wnm select{max-width:none;width:100%;min-height:40px;font-size:14px;margin-top:8px;padding:0 10px}
+.wmv{flex-direction:row;gap:4px;order:2;margin-left:auto}.wmv button{width:40px;height:40px;min-height:40px;font-size:12px}.wnm{flex-wrap:nowrap}
+}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -263,9 +281,9 @@ tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10
 <details class="bigsec" data-big="b"><summary><h2>Recent alerts</h2><span class="mu">what has fired lately</span></summary><div class="bigbody"><div class="card"><div id="hist"></div></div></div></details>
 </div>
 <div id="ti" hidden>
-<div class="card"><div class="row head"><h2>Your insights</h2><div class="row" style="margin-left:auto"><button class="g" id="ireload">Reload</button><button id="ipull">Pull fresh data</button></div></div>
-<p class="mu" id="inote" style="margin:4px 0 12px;font-size:13px"></p><div id="imsg" class="mu" style="font-size:13px;margin:0 0 12px" role="status"></div>
-<div class="fl"><span>Show amounts in</span><div class="seg" id="isp"><button type="button" data-isp="CAD">CAD</button><button type="button" data-isp="USD">USD</button></div></div></div>
+<div class="card"><div class="row head"><h2>Your insights</h2></div>
+<p class="mu" id="inote" style="margin:0 0 12px;font-size:13px"></p><div id="imsg" class="mu" style="font-size:13px;margin:0 0 12px" role="status"></div>
+<div class="row ictl"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="mu" style="font-size:13px;font-weight:500;white-space:nowrap">Show amounts in</span><div class="seg" id="isp"><button type="button" data-isp="CAD">CAD</button><button type="button" data-isp="USD">USD</button></div></div><div class="row" style="margin-left:auto"><button class="g" id="ireload">Reload</button><button id="ipull">Pull fresh data</button></div></div></div>
 <div class="card" id="iempty" hidden>Add trades to a stock first (on the Portfolio tab, press Add / edit trades). Your insights appear here once a position and a price are available.</div>
 <div id="ibody" class="isecs">
 <div class="card isec" data-isec="pl"><div class="row head"><h2>Today's profit and loss</h2><span class="imv"></span></div><div id="ipl"></div></div>
@@ -283,7 +301,7 @@ tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10
 <div class="row wadd"><input id="wsym" placeholder="Ticker, e.g. AMZN" style="width:150px" autocapitalize="characters" aria-label="Ticker to watch"><select id="wsel" aria-label="Category for the new stock" hidden></select><button id="wadd">Add stock</button>
 <span class="wsp"></span><input id="wcnew" placeholder="New category, e.g. Tech" style="width:190px" aria-label="New category name"><button class="g" id="wcadd">Add category</button></div>
 <p class="mu" style="margin:10px 0;font-size:13px"><b>Pull fresh data</b> saves your changes, starts a check on GitHub and loads the new prices here in about a minute (the token needs the Actions permission). <b>Reload</b> only re-reads the last run. Use the arrows to rearrange and the list under each name to change its category.</p>
-<div class="wchips" id="wchips"></div>
+<div class="wchips" id="wchips"></div><label class="wsortm">Sort by<select id="wsortm" aria-label="Sort the watchlist"><option value="my">My order</option><option value="t">Name</option><option value="d">Today</option><option value="rsi">RSI 14</option><option value="hi">52-week</option><option value="e">Earnings</option></select></label>
 <div class="wtw"><table class="wt"><thead><tr id="wh"></tr></thead><tbody id="wb"></tbody></table></div>
 <p class="mu" id="wnote" style="margin:10px 0 0;font-size:12.5px"></p></div>
 </div>
@@ -687,10 +705,10 @@ var cs=function(v,d){return v==null?"–":(v>=0?"+":"−")+Math.abs(v).toFixed(d
 function row(w){var ix=S.wl.indexOf(w.t),my=WS.k=="my",u=wnb(ix,-1),dn=wnb(ix,1),
 arrows=my?'<span class="wmv"><button data-wmu="'+ix+'" aria-label="Move up"'+(u<0?" disabled":"")+'>▲</button><button data-wmd="'+ix+'" aria-label="Move down"'+(dn<0?" disabled":"")+'>▼</button></span>':"",
 cat=cats?'<select data-wcs="'+ix+'" aria-label="Category for '+esc(w.t)+'"><option value="">No category</option>'+S.wcat.map(function(c){return'<option'+(c===w.c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>':"",
-first='<td><div class="wnm">'+arrows+'<div><b>'+esc(w.t)+'</b><span class="n">'+esc(w.n)+'</span>'+cat+'</div></div></td>',
+first='<td class="nmc"><div class="wnm">'+arrows+'<div><b>'+esc(w.t)+'</b><span class="n">'+esc(w.n)+'</span>'+cat+'</div></div></td>',
 btn='<td class="ac"><button class="g wbtn" data-wpf="'+ix+'" title="Add to your portfolio stocks">+ Portfolio</button><button class="g wbtn" data-wdel="'+ix+'" aria-label="Remove '+esc(w.t)+' from watchlist">×</button></td>';
 if(w.none)return'<tr class="wsoon">'+first+'<td colspan="6">Press Pull fresh data to load this one.</td>'+btn+'</tr>';
-return'<tr>'+first+'<td>'+(w.cur&&w.cur!="USD"?esc(w.cur)+" ":"$")+fmtn(w.p)+'</td><td class="'+cl(w.d)+'">'+cs(w.d,1)+'</td><td'+(w.rsi!=null&&(w.rsi<30||w.rsi>70)?' style="font-weight:700"':"")+'>'+(w.rsi==null?"–":Math.round(w.rsi))+'</td><td>'+(w.rp==null?"":'<span class="wrg" title="At '+Math.round(w.rp*100)+'% of its 52-week range"><i style="left:calc('+(w.rp*100)+'% - 2px)"></i></span>')+'<span class="n" style="max-width:none">'+cs(w.hi,0)+' from high</span></td><td>'+(w.e==null?"–":w.e+"d")+'</td><td class="sg">'+wlSig(w).map(function(s){return'<span class="wsg '+s[0]+'">'+s[1]+'</span>'}).join("")+'</td>'+btn+'</tr>'}
+return'<tr>'+first+'<td data-l="Price">'+(w.cur&&w.cur!="USD"?esc(w.cur)+" ":"$")+fmtn(w.p)+'</td><td data-l="Today" class="'+cl(w.d)+'">'+cs(w.d,1)+'</td><td data-l="RSI 14"'+(w.rsi!=null&&(w.rsi<30||w.rsi>70)?' style="font-weight:700"':"")+'>'+(w.rsi==null?"–":Math.round(w.rsi))+'</td><td class="rg" data-l="52-week">'+(w.rp==null?"":'<span class="wrg" title="At '+Math.round(w.rp*100)+'% of its 52-week range"><i style="left:calc('+(w.rp*100)+'% - 2px)"></i></span>')+'<span class="n" style="max-width:none">'+cs(w.hi,0)+' from high</span></td><td data-l="Earnings">'+(w.e==null?"–":w.e+"d")+'</td><td class="sg">'+wlSig(w).map(function(s){return'<span class="wsg '+s[0]+'">'+s[1]+'</span>'}).join("")+'</td>'+btn+'</tr>'}
 var body="";
 S.wcat.concat([""]).forEach(function(g,gi){var rows=a.filter(function(r){return r.c===g});if(g===""&&!rows.length)return;if(g!==""&&!rows.length&&WF!="all")return;
 if(cats){var ix=gi;body+='<tr class="wcat"><td colspan="8"><b>'+(g?esc(g):"No category")+'</b> <span class="mu">'+rows.length+' stock'+(rows.length==1?"":"s")+'</span>'+(g?'<span class="wcb"><button class="g" data-wcu="'+ix+'" aria-label="Move category up"'+(ix==0?" disabled":"")+'>▲</button><button class="g" data-wcd="'+ix+'" aria-label="Move category down"'+(ix==S.wcat.length-1?" disabled":"")+'>▼</button><button class="g" data-wcr="'+ix+'">Rename</button><button class="g" data-wcx="'+ix+'" aria-label="Delete category">×</button></span>':"")+'</td></tr>'}
@@ -698,13 +716,13 @@ if(!rows.length){body+='<tr class="wempty"><td colspan="8">Nothing here yet. Use
 if(WS.k!="my")rows.sort(function(x,y){if(x.none!=y.none)return x.none?1:-1;var k=WS.k,r=k=="t"?x.t.localeCompare(y.t):k=="sg"?0:(x[k]==null?(WS.asc?big:-big):x[k])-(y[k]==null?(WS.asc?big:-big):y[k]);return WS.asc?r:-r});
 rows.forEach(function(w){body+=row(w)})});
 $("wb").innerHTML=body||'<tr><td colspan="8" class="mu" style="text-align:center;padding:22px">'+(L.length?"No stocks match this filter.":"Nothing on your watchlist yet. Type a ticker above and press Add stock.")+'</td></tr>';
-$("wcount").textContent=L.length?a.length+" of "+L.length+" stocks":"";
+$("wsortm").value=WS.k=="p"||WS.k=="sg"?"my":WS.k;$("wcount").textContent=L.length?a.length+" of "+L.length+" stocks":"";
 $("wnote").textContent=ST&&ST.watch?"Signals: RSI below 30 or above 70, price in the lowest 10% of its 52-week range, earnings within 7 days."+(WS.k!="my"?" Sorted by a column, so the arrows are hidden. Press My order to rearrange.":""):""}
 function wlAdd(){var s=$("wsym").value.trim().toUpperCase().replace(/[^A-Z0-9.^=-]/g,"");if(!s)return;$("wsym").value="";
 if(S.wl.indexOf(s)>=0||S.t.some(function(t){return t.sym===s}))return;S.wl.push(s);var c=$("wsel").value;if(c&&S.wcat.indexOf(c)>=0)S.wlc[s]=c;gen();wlUI()}
 function wcAdd(){var n=$("wcnew").value.trim().slice(0,30);if(!n)return;if(S.wcat.some(function(c){return c.toLowerCase()==n.toLowerCase()})){$("wmsg").textContent="You already have a category called "+n+".";return}
 S.wcat.push(n);$("wcnew").value="";gen();wlUI()}
-$("wadd").onclick=wlAdd;$("wsym").onkeydown=function(e){if(e.key=="Enter"){e.preventDefault();wlAdd()}};
+$("wsortm").onchange=function(){WS.k=this.value;WS.asc=true;wlUI()};$("wadd").onclick=wlAdd;$("wsym").onkeydown=function(e){if(e.key=="Enter"){e.preventDefault();wlAdd()}};
 $("wcadd").onclick=wcAdd;$("wcnew").onkeydown=function(e){if(e.key=="Enter"){e.preventDefault();wcAdd()}};
 function mtab(k){[].forEach.call(document.querySelectorAll("[data-mtab]"),function(b){b.classList.toggle("on",b.dataset.mtab==k)});$("tp").hidden=k!="p";$("ti").hidden=k!="i";$("tw").hidden=k!="w";if(k=="w")wlUI();if(k=="i")insUI()}
 function wswap(a,b){var x=S.wl[a];S.wl[a]=S.wl[b];S.wl[b]=x}
