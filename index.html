@@ -161,9 +161,9 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 .ln input:not([type=checkbox]),.ln select,.ln textarea{width:100%!important;min-width:0}
 .ln .ln-note{grid-column:1/-1}
 .ln .lg2{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.tgrid>label,.tgrid label{flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--tx)}
-.ln select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b93a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-.ln input[type=number]{-moz-appearance:textfield}.ln input[type=number]::-webkit-inner-spin-button,.ln input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.ln input:not([type=checkbox]),.ln select{border-radius:10px;padding:8px 12px}
+.ln select,.iwfm select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b93a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.ln input[type=number],.iwfm input[type=number]{-moz-appearance:textfield}.ln input[type=number]::-webkit-inner-spin-button,.ln input[type=number]::-webkit-outer-spin-button,.iwfm input[type=number]::-webkit-inner-spin-button,.iwfm input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ln input:not([type=checkbox]),.ln select,.iwfm input,.iwfm select{border-radius:10px;padding:8px 12px}.iwfm input,.iwfm select{min-height:44px;box-sizing:border-box}.iwfm select{padding-right:34px}
 /* stock sections: wide gap, thick left edge colored by total P/L */
 .sc{margin-top:48px;border-left-width:8px;border-radius:14px}.sc.pgain,.sc.hot.pgain{border-left-color:#1fa862}.sc.ploss,.sc.hot.ploss{border-left-color:#e5484d}
 @media (max-width:640px){.sc{margin-top:32px;border-left-width:6px}}
@@ -226,7 +226,7 @@ tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10
 #ti .isec{margin:0 0 16px}#ti .row.head{margin:0 0 16px}#ti .row.head .row.hc{width:auto}
 #ti .imv{display:flex;gap:4px;margin-left:auto}#ti .imv button{min-height:32px;min-width:34px;padding:0 8px;font-size:12px}
 #ti .head .seg{margin-left:auto}#ti .head .seg+.imv{margin-left:0}
-#ti .fl>.seg{display:inline-flex!important;width:auto!important}#ti .fl>.seg button{flex:none!important;padding:0 14px!important}#ti .gr{margin:0 0 16px}#ti .ch{margin:0 0 16px}
+#ti .fl>.seg{display:inline-flex!important;width:auto!important;align-self:flex-start}#ti .fl>.seg button{flex:none!important;padding:0 14px!important}#ti .gr{margin:0 0 16px}#ti .ch{margin:0 0 16px}
 #ti .sec2{margin:16px 0 8px;font-size:15px;font-weight:650}
 @media (max-width:760px){.iwfm{grid-template-columns:1fr 1fr}.ib{grid-template-columns:52px 1fr 124px;gap:8px}.ib .v{font-size:13px}
 #ti .row.head{flex-wrap:wrap}#ti .head .seg+.imv{margin-left:auto}#ti .head .seg{order:3;flex:1 1 100%;display:flex;margin-left:0}#ti .head .seg button{flex:1;padding:0 6px}#ti .row.head .row button{flex:1}#ti .row.head .imv button{flex:none}}
@@ -756,6 +756,8 @@ var rows=Object.keys(m).map(function(k){return{k:k,v:m[k]}}).sort(function(a,b){
 var col=function(r,i){return"var("+(r.o?"--oth":iCols[i])+")"};
 var h='<div class="istack">'+keep.map(function(r,i){return'<i style="flex:'+r.v+';background:'+col(r,i)+'" title="'+esc(r.k)+'"></i>'}).join("")+'</div>';
 h+=keep.map(function(r,i){return'<div class="ial"><span class="sw" style="background:'+col(r,i)+'"></span><span>'+esc(r.k)+'</span><span class="mu">'+i$(r.v)+'</span><span class="p">'+(r.v/tot*100).toFixed(1)+'%</span></div>'}).join("");
+if(IG=="c"){var rc={};H.forEach(function(h){rc[h.u]=(rc[h.u]||0)+h.mv});var ks=Object.keys(rc),same=ks.length==keep.length&&ks.every(function(k){return m[k]!==undefined&&Math.abs(m[k]-rc[k])<1});
+if(!same)h+='<small class="mu" style="display:block;margin-top:10px">Above: the currency each stock trades in. You record your trades in '+ks.sort(function(a,b){return rc[b]-rc[a]}).map(function(k){return k+" "+Math.round(rc[k]/tot*100)+"%"}).join(" and ")+".</small>"}
 if(IG=="t"&&keep.length&&keep[0].v/tot>.4)h+='<div class="iflag"><span aria-hidden="true">⚠</span><div><b>Concentrated:</b> '+esc(keep[0].k)+' is '+Math.round(keep[0].v/tot*100)+'% of your portfolio. A 10% drop in it would cost about '+i$(keep[0].v*.1)+'.</div></div>';
 return h}
 /* history: value, money in and daily returns from the saved price history */
