@@ -248,6 +248,7 @@ table.wt tr.wempty,table.wt tr.wsoon{display:block}table.wt tr.wsoon td{margin-t
 .wnm{align-items:flex-start;gap:10px}.wnm>div:last-child{flex:1;min-width:0}.wnm b{font-size:17px}.wnm select{max-width:none;width:100%;min-height:40px;font-size:14px;margin-top:8px;padding:0 10px}
 .wmv{flex-direction:row;gap:4px;order:2;margin-left:auto}.wmv button{width:40px;height:40px;min-height:40px;font-size:12px}.wnm{flex-wrap:nowrap}
 }
+#ti.locked .imv{display:none}#ti.locked .head .seg{margin-left:auto}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -283,7 +284,7 @@ table.wt tr.wempty,table.wt tr.wsoon{display:block}table.wt tr.wsoon td{margin-t
 <div id="ti" hidden>
 <div class="card"><div class="row head"><h2>Your insights</h2></div>
 <p class="mu" id="inote" style="margin:0 0 12px;font-size:13px"></p><div id="imsg" class="mu" style="font-size:13px;margin:0 0 12px" role="status"></div>
-<div class="row ictl"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="mu" style="font-size:13px;font-weight:500;white-space:nowrap">Show amounts in</span><div class="seg" id="isp"><button type="button" data-isp="CAD">CAD</button><button type="button" data-isp="USD">USD</button></div></div><div class="row" style="margin-left:auto"><button class="g" id="ireload">Reload</button><button id="ipull">Pull fresh data</button></div></div></div>
+<div class="row ictl"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="mu" style="font-size:13px;font-weight:500;white-space:nowrap">Show amounts in</span><div class="seg" id="isp"><button type="button" data-isp="CAD">CAD</button><button type="button" data-isp="USD">USD</button></div></div><div class="row" style="margin-left:auto"><button class="g" id="ilock" aria-pressed="false">Lock layout</button><button class="g" id="ireload">Reload</button><button id="ipull">Pull fresh data</button></div></div></div>
 <div class="card" id="iempty" hidden>Add trades to a stock first (on the Portfolio tab, press Add / edit trades). Your insights appear here once a position and a price are available.</div>
 <div id="ibody" class="isecs">
 <div class="card isec" data-isec="pl"><div class="row head"><h2>Today's profit and loss</h2><span class="imv"></span></div><div id="ipl"></div></div>
@@ -567,7 +568,7 @@ var TILES=[["day","Day range",1,"Price and trading"],["wk52","52-week range",1,"
 ["beta","Beta (market sensitivity)",1,"Risk and sentiment"],["short","Short interest",0,"Risk and sentiment"],
 ["rating","Analyst rating",1,"Analysts"],["target","Analyst price target",1,"Analysts"],
 ["sma50","50-day average",1,"Technicals"],["sma200","200-day average",1,"Technicals"],["rsi","RSI(14)",1,"Technicals"]];
-function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.wl=Array.isArray(S.wl)?S.wl:[];var IK=["pl","al","hs","rk","dv","cu","wi"];S.iord=(Array.isArray(S.iord)?S.iord.filter(function(k){return IK.indexOf(k)>=0}):[]);IK.forEach(function(k){if(S.iord.indexOf(k)<0)S.iord.push(k)});S.wcat=Array.isArray(S.wcat)?S.wcat:[];S.wlc=S.wlc&&typeof S.wlc=="object"?S.wlc:{};S.fx=S.fx||"";
+function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.wl=Array.isArray(S.wl)?S.wl:[];var IK=["pl","al","hs","rk","dv","cu","wi"];S.ilock=!!S.ilock;S.iord=(Array.isArray(S.iord)?S.iord.filter(function(k){return IK.indexOf(k)>=0}):[]);IK.forEach(function(k){if(S.iord.indexOf(k)<0)S.iord.push(k)});S.wcat=Array.isArray(S.wcat)?S.wcat:[];S.wlc=S.wlc&&typeof S.wlc=="object"?S.wlc:{};S.fx=S.fx||"";
 if(!S.fees||!S.fees.length){var lg=null;S.t.forEach(function(t){var p=t.pos||{};if(!lg&&(+p.fbv||+p.fsv))lg=p});S.fees=[{id:uid(),from:"",bt:lg?lg.fbt||"flat":"flat",bv:lg?lg.fbv:"",st:lg?lg.fst||"flat":"flat",sv:lg?lg.fsv:""}]}S.t.forEach(function(t){t.ls.forEach(function(l){if(CT[l.type])CT[l.type][3].forEach(function(q){if(l.f[q[0]]===undefined)l.f[q[0]]=q[2]})})});S.t.forEach(function(t){t.pos=Object.assign(PD(),t.pos||{})})}
 function tilesUI(){var g="",o="";TILES.forEach(function(t){if(t[3]!=g){if(g)o+='</div>';g=t[3];o+='<div class="tg">'+g+'</div><div class="tgrid">'}o+='<label class="row"><input type="checkbox" data-tile="'+t[0]+'"'+(S.tiles[t[0]]?' checked':'')+'> '+esc(t[1])+'</label>'});
 $("tiles").innerHTML=o+'</div>';tcount()}
@@ -749,7 +750,7 @@ if(ST&&ST.asof!==before){m.textContent="Updated at "+new Date(ST.asof).toLocaleT
 m.textContent="The check is taking longer than usual. Press Reload in a minute."}
 catch(err){m.textContent="Could not pull data: "+err.message}
 finally{wBusy=false;b.disabled=false;b.textContent="Pull fresh data"}}
-$("wpull").onclick=wlPull;$("ipull").onclick=wlPull;$("ireload").onclick=function(){$("imsg").textContent="Reloading...";pullStatus().then(function(){$("imsg").textContent=ST?"Loaded the last run ("+new Date(ST.asof).toLocaleTimeString()+").":"Could not load results. Check your GitHub connection."})};$("wreload").onclick=function(){$("wmsg").textContent="Reloading...";pullStatus().then(function(){$("wmsg").textContent=ST?"Loaded the last run ("+new Date(ST.asof).toLocaleTimeString()+").":"Could not load results. Check your GitHub connection."})};
+$("wpull").onclick=wlPull;$("ipull").onclick=wlPull;$("ilock").onclick=function(){S.ilock=!S.ilock;gen();iLockUI()};$("ireload").onclick=function(){$("imsg").textContent="Reloading...";pullStatus().then(function(){$("imsg").textContent=ST?"Loaded the last run ("+new Date(ST.asof).toLocaleTimeString()+").":"Could not load results. Check your GitHub connection."})};$("wreload").onclick=function(){$("wmsg").textContent="Reloading...";pullStatus().then(function(){$("wmsg").textContent=ST?"Loaded the last run ("+new Date(ST.asof).toLocaleTimeString()+").":"Could not load results. Check your GitHub connection."})};
 
 /* ---------- insights ---------- */
 var IR="1Y",IG="t",IW={side:"buy",sym:"",sh:"",px:"",fee:""},ISIG="";
@@ -870,14 +871,15 @@ cell("New break-even",s2.be==null?"–":s2.be<=0?"Covered":mny(s2.be,u),h.st.be=
 cell(h.sym+" share of portfolio",wa.toFixed(1)+"%","was "+wb.toFixed(1)+"%",wa>40?"dn":"")+(IW.side=="sell"&&!c2.m?cell("Profit on this sale",sgnS(row.real,u),"after commission"):cell("Total P/L after",sgnS(s2.total,u),"was "+mny(h.st.total,u,true)));
 r.innerHTML='<div class="gr">'+o+'</div><small class="mu" style="display:block">Uses the price '+(IW.px!==""?"you typed":"from the last run")+' and your current commission rates. Nothing is saved or sent.</small>'}
 var iBusy=false;
-function iOrder(){var box=$("ibody"),o=S.iord||[];o.forEach(function(k,i){var el=box.querySelector('[data-isec="'+k+'"]');if(!el)return;box.appendChild(el);var mv=el.querySelector(".imv");if(!mv)return;
+function iLockUI(){var L=!!S.ilock;$("ti").classList.toggle("locked",L);var b=$("ilock");b.textContent=L?"Unlock layout":"Lock layout";b.setAttribute("aria-pressed",L)}
+function iOrder(){iLockUI();var box=$("ibody"),o=S.iord||[];o.forEach(function(k,i){var el=box.querySelector('[data-isec="'+k+'"]');if(!el)return;box.appendChild(el);var mv=el.querySelector(".imv");if(!mv)return;
 mv.innerHTML='<button class="g" data-imu="'+k+'" aria-label="Move section up"'+(i==0?" disabled":"")+'>▲</button><button class="g" data-imd="'+k+'" aria-label="Move section down"'+(i==o.length-1?" disabled":"")+'>▼</button>'})}
 function insUI(){if(!$("ti")||$("ti").hidden)return;iOrder();var H=iHold(),has=S.t.some(function(t){return t.pos.trades&&t.pos.trades.length});
 Array.prototype.forEach.call($("isp").children,function(b){b.classList.toggle("on",b.dataset.isp==iD())});
 $("iempty").hidden=H.length>0;$("ibody").hidden=!H.length;$("inote").textContent=!ST?"No saved values yet. Connect to GitHub and run a check to see prices and history.":!has?"":"Values from the last run, "+new Date(ST.asof).toLocaleString()+".";if(!H.length)return;
 $("ipl").innerHTML=iPL(H);var G=[["t","Stock"],["s","Sector"],["c","Currency"]];$("iag").innerHTML=G.map(function(g){return'<button type="button" data-iag="'+g[0]+'" class="'+(IG==g[0]?"on":"")+'">'+g[1]+'</button>'}).join("");$("ial").innerHTML=iAL(H);
 var SR=iSeries();iHS(SR);$("irk").innerHTML=iRK(H,SR);var DV=iDivs(H);$("idv").innerHTML=DV.h||DV;$("icu").innerHTML=iCU(H,DV&&DV.rows?DV:null);iWF(H);iWR(H)}
-document.addEventListener("click",function(e){var m=e.target.closest("[data-imu],[data-imd]");if(m){var k=m.dataset.imu||m.dataset.imd,i=S.iord.indexOf(k),j=i+(m.dataset.imu?-1:1);if(i>=0&&j>=0&&j<S.iord.length){S.iord[i]=S.iord[j];S.iord[j]=k;gen();iOrder()}return}});
+document.addEventListener("click",function(e){var m=e.target.closest("[data-imu],[data-imd]");if(m){if(S.ilock)return;var k=m.dataset.imu||m.dataset.imd,i=S.iord.indexOf(k),j=i+(m.dataset.imu?-1:1);if(i>=0&&j>=0&&j<S.iord.length){S.iord[i]=S.iord[j];S.iord[j]=k;gen();iOrder()}return}});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-isp],[data-iag],[data-irg],[data-iws]");if(!b)return;var d=b.dataset;
 if(d.isp){S.disp=d.isp;save();pfUpdate();insUI()}else if(d.iag){IG=d.iag;insUI()}else if(d.irg){IR=d.irg;insUI()}else if(d.iws){IW.side=d.iws;iWR(iHold())}});
 document.addEventListener("input",function(e){var id=e.target.id;if(id=="iwsh")IW.sh=e.target.value;else if(id=="iwpx")IW.px=e.target.value;else if(id=="iwfe")IW.fee=e.target.value;else return;iWR(iHold())});
