@@ -164,6 +164,9 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 .ln select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b93a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .ln input[type=number]{-moz-appearance:textfield}.ln input[type=number]::-webkit-inner-spin-button,.ln input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .ln input:not([type=checkbox]),.ln select{border-radius:10px;padding:8px 12px}
+/* stock sections: wide gap, thick left edge colored by total P/L */
+.sc{margin-top:48px;border-left-width:8px;border-radius:14px}.sc.pgain,.sc.hot.pgain{border-left-color:#1fa862}.sc.ploss,.sc.hot.ploss{border-left-color:#e5484d}
+@media (max-width:640px){.sc{margin-top:32px;border-left-width:6px}}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -545,7 +548,9 @@ ah+='<div class="tw"><table class="st"><thead><tr><th>Alert</th><th>Now</th><th>
 if(t.mode!="separate"){var cb=s&&s.combo;ah+='<div class="adnote">Combined alert fires when '+t.mode+' of the alerts above are true'+(ST&&kn?' ('+th+' of '+kn+' true now)':'')+(cb?'. '+(cb.fires?'It would have fired '+cb.fires+'× in '+ST.period+', last '+fd(cb.last):'It would not have fired in '+ST.period):'')+'.</div>'}}
 if(t.en)TR+=th;
 if(ah)h+='<details class="ad" data-ad="'+S.t.indexOf(t)+'"'+(t.aopen?' open':'')+'><summary><b>Alerts</b><span class="chip c-wait">'+n+' on</span>'+(ST&&kn?'<span class="chip '+(th?'c-hit':'c-wait')+'">'+th+' true now</span>':'')+'</summary>'+ah+'</details>';
-return'<div class="sc'+(t.en?'':' off')+(t.en&&th>0?' hot':'')+'">'+hd+'<div class="sbody">'+h+'</div></div>'}
+var px9=pxFor(t),c9=pcalc(t.pos),ps9=px9!=null&&c9.sh>0?pstats(t.pos,c9,px9):null,pl9=ps9&&ps9.total>0.005?' pgain':ps9&&ps9.total<-0.005?' ploss':'';
+if(t.en&&th>0)hd=hd.replace(/<\/div>$/,'<span class="chip c-hit">Alert true now</span></div>');
+return'<div class="sc'+(t.en?'':' off')+(t.en&&th>0?' hot':'')+pl9+'">'+hd+'<div class="sbody">'+h+'</div></div>'}
 function asofText(){if(ST){var m=Math.round((Date.now()-new Date(ST.asof))/6e4);return"Values from the last scheduled run, "+(m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago")+" ("+new Date(ST.asof).toLocaleString()+")."+(lastChk?" Checked for updates at "+lastChk.toLocaleTimeString()+".":"")+" Prices only change when a new run finishes, so refreshing more often won’t make them newer. Today’s volume is partial until the market closes."}return G.token?"No values yet. They appear after your next scheduled run (needs the updated alerts.py).":"Connect GitHub above to see facts and current values next to each trigger."}
 function hist(){var h=ST&&ST.history||[];$("hist").innerHTML=h.length?h.slice().reverse().map(function(x){return'<div class="hi"><span class="mu">'+new Date(x.t).toLocaleString()+'</span> <b>'+esc(x.sym)+'</b> '+esc(x.name)+' <span class="mu">@ $'+fmtn(x.price)+(x.note?' · '+esc(x.note):'')+'</span></div>'}).join(""):'<span class="mu">'+(ST?'Nothing has fired yet.':'Connect GitHub above to see your alert history.')+'</span>'}
 function story(){var el=$("sum"),tot=0,pau=0,notes=[],html="",cap=S.iv=="1d"?480:290,u=S.iv=="1d"?"day":"hour";TR=0;$("asof").textContent=asofText();hist();pfUpdate();
