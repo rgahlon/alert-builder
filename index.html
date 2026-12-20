@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Stock Alert Builder</title>
-<meta name="claude:search" content="A stock alert builder and dashboard with position tracking (buys, sells, commissions, average cost in CAD or USD). Add tickers, add one-line alerts (price level, RSI, moving averages, crossovers, MACD, big moves, new highs and lows, Bollinger bands, custom rules), set notification frequency and priority, add buy price with take-profit, stop-loss and trailing stop, and see company facts, current values, past trigger counts and alert history.">
+<html lang="en"><head><meta charset="utf-8"><title>Portfolio Manager</title>
+<meta name="claude:search" content="A portfolio manager and stock alert builder with position tracking (buys, sells, commissions, average cost in CAD or USD). Add tickers, add one-line alerts (price level, RSI, moving averages, crossovers, MACD, big moves, new highs and lows, Bollinger bands, custom rules), set notification frequency and priority, add buy price with take-profit, stop-loss and trailing stop, and see company facts, current values, past trigger counts and alert history.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stock Alerts"><meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -167,11 +167,16 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 /* stock sections: wide gap, thick left edge colored by total P/L */
 .sc{margin-top:48px;border-left-width:8px;border-radius:14px}.sc.pgain,.sc.hot.pgain{border-left-color:#1fa862}.sc.ploss,.sc.hot.ploss{border-left-color:#e5484d}
 @media (max-width:640px){.sc{margin-top:32px;border-left-width:6px}}
+/* collapsible position block */
+details.pd{display:flex;flex-direction:column;gap:16px}details.pd>summary.pl{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;margin:0}details.pd>summary::-webkit-details-marker{display:none}
+details.pd .pdl{flex:1;min-width:0}details.pd .pdr{flex:none;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+details.pd:not([open])>.pdb{display:none}details.pd[open]{gap:16px}
+@media (max-width:640px){details.pd>summary.pl{flex-wrap:wrap;row-gap:4px}details.pd .pdl{flex:1 1 calc(100% - 30px)}details.pd .pdr{flex:1 1 100%;margin-left:25px}}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
 </style></head><body><main>
-<h1>Stock Alert Builder</h1>
+<h1>Portfolio Manager</h1>
 <p class="s">Your stocks at a glance are first. Below them, add stocks and set their alerts, then press <b>Save to GitHub</b> in the bar at the bottom of the screen.</p>
 <div class="card"><div class="row head"><h2>Your stocks at a glance</h2><div class="row" style="margin-left:auto"><button class="g" id="aexp">Show alerts</button><button class="g" id="acol">Hide alerts</button><button class="g" id="rf">Refresh values</button></div></div>
 <div id="asof" class="mu" style="font-size:13px;margin:4px 0 8px"></div>
@@ -217,7 +222,7 @@ var MIG={price_above:["price",{direction:"above",trigger:"while"}],price_below:[
 function migrate(o){var n={v:2,iv:o.iv||"1d",t:[]};o.t.forEach(function(t){var u=newStock(t.sym,false);u.en=t.en!==false;u.mode=t.mode||"separate";
 Object.keys(t.a||{}).forEach(function(k){var a=t.a[k],m=MIG[k];if(!a.on||!m)return;var l=newLine(m[0]);Object.assign(l.f,m[1]);Object.keys(a.p||{}).forEach(function(q){var nm=q=="value"?"level":q;if(nm in l.f)l.f[nm]=a.p[q]});u.ls.push(l)});
 if(t.cu&&t.cu.trim()){var l=newLine("custom");l.f.rules=t.cu;l.f.match=t.cm||"all";u.ls.push(l)}n.t.push(u)});return n}
-function collapse(){S.t.forEach(function(t){t.open=false;t.aopen=false;if(t.pos)t.pos.po=false})}
+function collapse(){S.t.forEach(function(t){t.open=false;t.aopen=false;t.popen=false;if(t.pos)t.pos.po=false})}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.v==2){S=d;return}}
 r=localStorage.getItem("alertBuilderV1");if(r){var o=JSON.parse(r);if(o&&o.t)S=migrate(o)}}catch(e){}}
 
@@ -362,7 +367,7 @@ s+=(x.type=="reminder"?"":"        notify: "+x.n+"\n"+(x.n=="repeat"?"        ev
 s+="\n"});
 $("out").value=S.t.length?s:"# Add a stock to get started.\n";save();
 S.t.forEach(function(t,i){var h=document.querySelector('[data-hist="'+i+'"]');if(h)h.innerHTML=tradeRows(i,t.pos)});
-if(lite){S.t.forEach(function(t,i){var b=document.querySelector('[data-pst="'+i+'"]');if(b){var sy=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()];b.innerHTML=posLine(t,sy)+posStats(t,sy)}});pfUpdate();badge()}else{story();badge()}}
+if(lite){S.t.forEach(function(t,i){var b=document.querySelector('[data-pst="'+i+'"]');if(b){var sy=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()];b.innerHTML=posBlock(t,sy)}});pfUpdate();badge()}else{story();badge()}}
 
 /* ---------- events ---------- */
 function ch(e){var el=e.target,d=el.dataset;if(d.i===undefined)return;var t=S.t[+d.i],x=d.l!==undefined?t.ls[+d.l]:null,v=el.type=="checkbox"?el.checked:el.value,re=false;
@@ -372,7 +377,7 @@ else{x[d.c]=v;re=e.type=="change"&&(d.c=="n"||d.c=="on")}}
 else if(d.s){t[d.s]=v;re=e.type=="change"&&d.s=="mode"}
 if(re)render();else gen(!!(el.closest&&el.closest("#sum")))}
 document.addEventListener("input",ch);document.addEventListener("change",ch);
-document.addEventListener("toggle",function(e){var d=e.target.dataset;if(d&&d.det!==undefined){S.t[+d.det].open=e.target.open;save()}else if(d&&d.ad!==undefined){S.t[+d.ad].aopen=e.target.open;save()}else if(d&&d.big){S.bigc=S.bigc||{};S.bigc[d.big]=!e.target.open;save()}else if(d&&d.sub!==undefined){S.t[+d.sub].pos.po=e.target.open;save()}},true);
+document.addEventListener("toggle",function(e){var d=e.target.dataset;if(d&&d.det!==undefined){S.t[+d.det].open=e.target.open;save()}else if(d&&d.ad!==undefined){S.t[+d.ad].aopen=e.target.open;save()}else if(d&&d.pd!==undefined){S.t[+d.pd].popen=e.target.open;save()}else if(d&&d.big){S.bigc=S.bigc||{};S.bigc[d.big]=!e.target.open;save()}else if(d&&d.sub!==undefined){S.t[+d.sub].pos.po=e.target.open;save()}},true);
 document.addEventListener("click",function(e){var d=e.target.dataset;
 if(d.mv){e.preventDefault();var q=d.mv.split(","),i0=+q[0],j0=i0+ +q[1];if(j0>=0&&j0<S.t.length){var x0=S.t[i0];S.t[i0]=S.t[j0];S.t[j0]=x0;render()}}
 else if(d.del!==undefined){e.preventDefault();S.t.splice(+d.del,1);render()}
@@ -415,7 +420,7 @@ function b64d(t){return decodeURIComponent(escape(atob(t.replace(/\s/g,""))))}
 function gh(path,o){o=o||{};o.headers=Object.assign({"Authorization":"Bearer "+G.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},o.h||{});delete o.h;
 if(o.body)o.headers["Content-Type"]="application/json";return fetch("https://api.github.com/repos/"+G.repo+path,o)}
 async function emsg(r){try{return r.status+" "+(await r.json()).message}catch(e){return r.status}}
-function sig(){return JSON.stringify(S,function(k,v){return k==="open"||k==="aopen"||k==="po"||k==="bigc"?undefined:v})}
+function sig(){return JSON.stringify(S,function(k,v){return k==="open"||k==="aopen"||k==="popen"||k==="po"||k==="bigc"?undefined:v})}
 function badge(){var el=$("dirty");if(snap===null){el.textContent="";return}var d=sig()!==snap;el.textContent=d?"● Unsaved changes":"✓ Saved";el.style.color=d?"#b45309":"#15803d"}
 async function pull(){if(!rd())return;gst("Loading...");
 try{var r=await gh("/contents/builder-state.json?ref="+encodeURIComponent(G.branch));
@@ -533,9 +538,13 @@ if(!ST||!e||!ok)return{h:'<tr>'+A+td("Date","–","mu")+Z+td("Gap","updates next
 var r=e.rem;if(!r)return{h:'<tr>'+A+td("Date","no date available","mu")+Z+Z+Z+Z+'</tr>',hit:null};
 var n=r.days,when=n<0?"passed":n==0?"today":"in "+n+" day"+(n==1?"":"s"),st=r.hit?["hit","Due now"]:n<0?["wait","Passed"]:["wait","Waiting"];
 return{h:'<tr>'+A+td("Date","<b>"+fd(r.date)+"</b>")+td("Remind",nd(x.f.days).split(",").map(function(z){return z==="0"?"day of":z+" d before"}).join(", "))+td("Gap",when,"mu")+td("Status",'<span class="chip c-'+st[0]+'">'+st[1]+'</span>')+Z+'</tr>',hit:r.hit}}
+function posBlock(t,s){var pl=posLine(t,s),ps=posStats(t,s);if(!pl||!ps)return pl+ps;
+var p=t.pos,c=pcalc(p),px=pxFor(t),u=p.cur||"USD",st=px!=null&&c.sh>0?pstats(p,c,px):null,
+tot=st?'<span class="pdr '+(st.total>=0?'up':'dn')+'">Total P/L '+sgnS(st.total,u)+'</span>':'';
+return'<details class="pd" data-pd="'+S.t.indexOf(t)+'"'+(t.popen?' open':'')+'><summary class="pl"><span class="pdl">'+pl.replace(/^<div class="pl">/,"").replace(/<\/div>$/,"")+'</span>'+tot+'</summary><div class="pdb">'+ps+'</div></details>'}
 function stockCard(t,sy,s,inf,n){var hd='<div class="sh"><b>'+esc(t.sym)+'</b>'+(inf.name?'<span class="mu">'+esc(inf.name)+'</span>':'')+
 (s?'<span class="px">$'+fmtn(s.price)+'</span>'+pct(inf.chg_pct):'')+(inf.sector?'<span class="tag">'+esc(inf.sector)+'</span>':'')+(t.en?'':'<span class="tag">paused</span>')+'<button class="'+(t.pos.po?'g':'')+'" style="margin-left:auto" data-ptog="'+S.t.indexOf(t)+'">'+(t.pos.po?"Hide trades":(t.pos.trades&&t.pos.trades.length)?"Add / edit trades":"+ Add position")+'</button></div>',h="",ah="",rws=[],th=0,kn=0;
-if(s)h+=infoGrid(inf,s.price);var ix=S.t.indexOf(t);h+='<div data-pst="'+ix+'">'+posLine(t,s)+posStats(t,s)+'</div>';if(t.pos.po)h+=posPanel(t,ix);
+if(s)h+=infoGrid(inf,s.price);var ix=S.t.indexOf(t);h+='<div data-pst="'+ix+'">'+posBlock(t,s)+'</div>';if(t.pos.po)h+=posPanel(t,ix);
 function add(o){rws.push(o.h);if(o.hit!==null){kn++;if(o.hit)th++}}
 if(!n)h+='<div class="mu">No alerts switched on yet.</div>';
 else{t.ls.forEach(function(x){if(!x.on)return;var e=s&&s.lines[x.id],ok=e&&same(e,x);
