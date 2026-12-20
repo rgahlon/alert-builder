@@ -139,6 +139,17 @@ label,.fl{font-size:12px;font-weight:500}label.row{font-size:inherit;font-weight
 button,.seg button{font-size:15px;font-weight:600}
 textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 @media (max-width:640px){.row.head .row button{font-size:14px}}
+@media (max-width:640px){
+.card{padding:14px}.sbody{padding:12px;gap:12px}.sc>.sh{padding:12px 14px}
+.pg .stt b{font-size:15px;overflow-wrap:normal}.stt{padding:10px 12px}.gr,.pg{gap:8px}
+.sc .pbody.pp{border:0;background:none;padding:0;margin:0}.pbar{padding:12px}
+.pbody .row>.fl{flex:1 1 120px}.pbody .fl:has(>.seg),.pbody .fl:has(>.row){flex:1 1 100%}.pg .sb{font-size:12px}.fl>.seg{display:flex;width:100%}.fl>.seg button{flex:1;padding:0 8px}
+.fl>.row>.seg{flex:none}.fl>.row>input{width:auto!important;flex:1;min-width:0}
+.pbody input[type=date]{min-width:0}
+#fxn{flex:1 1 100%}
+.pbody .st tr{position:relative}.pbody td.del{position:absolute;top:6px;right:6px;padding:0;border:0;width:auto}.pbody .st td[data-l="Date"]{padding-right:44px}
+.pbody td.del button{min-height:34px;padding:0 10px}
+}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -149,7 +160,7 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 <div id="asof" class="mu" style="font-size:13px;margin:4px 0 8px"></div>
 <div id="pfbox" hidden><h3 style="margin:8px 0 4px;font-size:16px">Portfolio</h3><div class="row" style="align-items:flex-end;margin:8px 0"><div class="fl"><span>Show totals in</span><div class="seg" id="disp"><button type="button" data-dsp="CAD">CAD</button><button type="button" data-dsp="USD">USD</button></div></div><label>USD to CAD rate<input id="fxin" type="number" step="any" inputmode="decimal"></label><button class="g" id="fxlive" hidden>Use live rate</button><small id="fxn" class="mu"></small></div><div id="pft" style="margin-bottom:16px"></div></div>
 <div id="sum"></div></div>
-<details class="bigsec" data-big="a" open><summary><h2>Your stocks and GitHub connection</h2><span class="mu">add stocks, set alerts, connect and save</span></summary><div class="bigbody"><div class="card"><h2>1. Your stocks</h2>
+<details class="bigsec" data-big="a"><summary><h2>Your stocks and GitHub connection</h2><span class="mu">add stocks, set alerts, connect and save</span></summary><div class="bigbody"><div class="card"><h2>1. Your stocks</h2>
 <div class="row"><input id="sym" placeholder="Ticker, e.g. PLTR" style="width:150px" autocapitalize="characters">
 <select id="from"></select><button id="add">Add stock</button>
 <label class="row mu" style="margin-left:auto">Bar size <select id="iv"><option value="1d">Daily</option><option value="1h">Hourly</option></select></label></div>
@@ -166,7 +177,7 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 <small>The token stays in this browser only and is sent only to api.github.com. Use a fine-grained token limited to your alerts repo with Contents: Read and write.</small></div>
 </div></details>
 <textarea id="out" hidden></textarea>
-<details class="bigsec" data-big="b" open><summary><h2>Recent alerts</h2><span class="mu">what has fired lately</span></summary><div class="bigbody"><div class="card"><div id="hist"></div></div></div></details>
+<details class="bigsec" data-big="b"><summary><h2>Recent alerts</h2><span class="mu">what has fired lately</span></summary><div class="bigbody"><div class="card"><div id="hist"></div></div></div></details>
 </main>
 <div class="fbar"><button id="gsave">Save to GitHub</button><span id="dirty"></span><span id="gmsg" class="mu"></span></div>
 <script>
@@ -218,11 +229,11 @@ function alt1(v,cur,sg){var fx=fxNow();if(!fx)return"";var o=cur=="USD"?"CAD":"U
 function posStats(t,s){var p=t.pos;if(!(p.trades&&p.trades.length))return"";var c=pcalc(p),px=pxFor(t),u=p.cur||"USD",st=px!=null?pstats(p,c,px):null,g="";
 var A=function(v,sg){var a=alt1(v,u,sg);return a?sb(a):""};
 g+=stat("Shares held",n4(c.sh),sb("bought "+n4(c.bought)+" · sold "+n4(c.sold)));
-g+=stat(c.m?"Net cost / share":"Average cost / share",c.sh?mny(c.avg,u):"–",sb(c.m?"buys − sell proceeds, ÷ shares held":"includes commissions")+(c.sh?A(c.avg):""));
+g+=stat(c.m?"Net cost / share":"Average cost / share",c.sh?mny(c.avg,u):"–",sb(c.m?"(buys − sells) ÷ shares held":"includes commissions")+(c.sh?A(c.avg):""));
 if(st){g+=stat("Market value",mny(st.mv,u),sb("at "+mny(px,u)+(+p.px>0?" (your price)":""))+A(st.mv));
 g+=stat("Unrealized P/L",c.sh?sgnS(st.un,u):"–",c.sh?(st.unp==null?"":sb(pct(st.unp)+" on your cost"))+sb("after sell fee "+sgnS(st.unNet,u))+A(st.un,1):"");
 g+=stat("Break-even",st.be==null?"–":mny(st.be,u),st.be?sb(pct((px/st.be-1)*100)+" vs break-even"):"")}
-g+=c.m?stat(c.acb<0?"Cash taken out (net)":"Net cash still in",mny(Math.abs(c.acb),u),sb("buys "+mny(c.acb+c.rec,u)+" − sells "+mny(c.rec,u))+A(Math.abs(c.acb))):stat("Realized P/L",sgnS(c.real,u),sb("from "+n4(c.sold)+" shares sold")+A(c.real,1));
+g+=c.m?stat(c.acb<0?"Cash taken out (net)":"Net cash still in",mny(Math.abs(c.acb),u),sb("Buys "+mny(c.acb+c.rec,u))+sb("Sells "+mny(c.rec,u))+A(Math.abs(c.acb))):stat("Realized P/L",sgnS(c.real,u),sb("from "+n4(c.sold)+" shares sold")+A(c.real,1));
 if(st)g+=stat("Total P/L",sgnS(st.total,u),sb("realized + unrealized")+A(st.total,1));
 g+=stat("Commissions paid",mny(c.fees,u),sb("buys "+mny(c.fb,u)+" · sells "+mny(c.fs,u)));
 return(c.err.length?'<div class="callout"><b>Check your trades</b><ul class="sm">'+c.err.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div>':"")+'<div class="gr pg">'+g+'</div>'}
@@ -248,7 +259,7 @@ function tradeRows(i,p){var c=pcalc(p),u=p.cur||"USD";if(!c.rows.length)return'<
 return'<div class="tw"><table class="st"><thead><tr><th>Date</th><th>Side</th><th>Shares</th><th>Price</th><th>Fee</th><th>Amount</th><th>Result</th><th></th></tr></thead><tbody>'+c.rows.map(function(r){var t=r.t,b=t.side=="buy",
 res=r.bad?'<span class="dn">not counted</span>':p.m=="cash"?"net cost "+mny(r.navg,u)+" · "+n4(r.sh)+" held":b?"avg "+mny(r.avg,u)+" · "+n4(r.sh)+" held":sgnS(r.real,u)+" realized · "+n4(r.sh)+" held";
 return'<tr>'+td("Date",esc(t.date))+td("Side",b?"Buy":"Sell")+td("Shares",n4(t.sh))+td("Price",mny(+t.px,u))+td("Fee",mny(r.fee,u)+(t.fee===""?' <span class="sb" style="display:inline">auto</span>':''))+td("Amount",mny(r.amt,u))+td("Result",res)+
-'<td><button class="g" data-delt="'+i+','+t.id+'" aria-label="Delete this trade">×</button></td></tr>'}).join("")+'</tbody></table></div>'}
+'<td class="del"><button class="g" data-delt="'+i+','+t.id+'" aria-label="Delete this trade">×</button></td></tr>'}).join("")+'</tbody></table></div>'}
 
 /* ---------- editor ---------- */
 function fld(q,v,i,l){var a='data-i="'+i+'" data-l="'+l+'" data-f="'+q[0]+'"';
