@@ -152,6 +152,18 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 .pbody td.del button{min-height:34px;padding:0 10px}
 }
 .feebox{margin:8px 0}.feebox>summary{min-height:36px}.feebox #feelist{margin-top:8px}
+
+/* alert cards: same look as the position panel */
+.ln,.ln.off{border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:14px;margin-top:12px;display:flex;flex-direction:column;gap:12px}.ln.off{opacity:.55}
+.ln .lh{display:flex;align-items:flex-end;gap:12px}.ln .lh .lt{flex:1;min-width:0}.ln .lh>input[type=checkbox]{margin-bottom:9px}.ln .lh>button{flex:none;width:40px;padding:0}
+.ln .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:start}
+.ln label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--mu);min-width:0}
+.ln input:not([type=checkbox]),.ln select,.ln textarea{width:100%!important;min-width:0}
+.ln .ln-note{grid-column:1/-1}
+.ln .lg2{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.tgrid>label,.tgrid label{flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--tx)}
+.ln select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b93a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.ln input[type=number]{-moz-appearance:textfield}.ln input[type=number]::-webkit-inner-spin-button,.ln input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ln input:not([type=checkbox]),.ln select{border-radius:10px;padding:8px 12px}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -243,10 +255,10 @@ function alt1(v,cur,sg){var fx=fxNow();if(!fx)return"";var o=cur=="USD"?"CAD":"U
 function posStats(t,s){var p=t.pos;if(!(p.trades&&p.trades.length))return"";var c=pcalc(p),px=pxFor(t),u=p.cur||"USD",st=px!=null?pstats(p,c,px):null,g="";
 var A=function(v,sg){var a=alt1(v,u,sg);return a?sb(a):""};
 g+=stat("Shares held",n4(c.sh),sb("bought "+n4(c.bought)+" · sold "+n4(c.sold)));
-g+=stat(c.m?"Net cost / share":"Average cost / share",c.sh?mny(c.avg,u):"–",sb(c.m?"(buys − sells) ÷ shares held":"includes commissions")+(c.sh?A(c.avg):""));
+g+=stat(c.m?"Net cost / share":"Average cost / share",c.sh?mny(c.avg,u):"–",sb(c.m?(c.avg<0?"negative: your sells returned more than you paid":"(buys − sells) ÷ shares held"):"includes commissions")+(c.sh?A(c.avg):""));
 if(st){g+=stat("Market value",mny(st.mv,u),sb("at "+mny(px,u)+(+p.px>0?" (your price)":""))+A(st.mv));
 g+=stat("Unrealized P/L",c.sh?sgnS(st.un,u):"–",c.sh?(st.unp==null?"":sb(pct(st.unp)+" on your cost"))+sb("after sell fee "+sgnS(st.unNet,u))+A(st.un,1):"");
-g+=stat("Break-even",st.be==null?"–":mny(st.be,u),st.be?sb(pct((px/st.be-1)*100)+" vs break-even"):"")}
+g+=st.be!=null&&st.be<=0?stat("Break-even","Covered",sb("you have taken out more cash than you put in")):stat("Break-even",st.be==null?"–":mny(st.be,u),st.be?sb(pct((px/st.be-1)*100)+" vs break-even"):"")}
 g+=c.m?stat(c.acb<0?"Cash taken out (net)":"Net cash still in",mny(Math.abs(c.acb),u),sb("Buys "+mny(c.acb+c.rec,u))+sb("Sells "+mny(c.rec,u))+A(Math.abs(c.acb))):stat("Realized P/L",sgnS(c.real,u),sb("from "+n4(c.sold)+" shares sold")+A(c.real,1));
 if(st)g+=stat("Total P/L",sgnS(st.total,u),sb("realized + unrealized")+A(st.total,1));
 g+=stat("Commissions paid",mny(c.fees,u),sb("buys "+mny(c.fb,u)+" · sells "+mny(c.fs,u)));
@@ -291,14 +303,14 @@ function fld(q,v,i,l){var a='data-i="'+i+'" data-l="'+l+'" data-f="'+q[0]+'"';
 if(q[1]=="sel")return'<label>'+esc(q[3])+sel(q[4],v,a)+'</label>';
 if(q[1]=="date")return'<label>'+esc(q[3])+'<input type="date" '+a+' value="'+esc(v)+'"></label>';
 if(q[1]=="line")return'<label>'+esc(q[3])+'<input type="text" inputmode="numeric" style="width:130px" '+a+' value="'+esc(v)+'"></label>';
-if(q[1]=="text")return'<label style="flex:1 1 100%">'+esc(q[3])+'<textarea rows="2" '+a+'>'+esc(v)+'</textarea></label>';
+if(q[1]=="text")return'<label class="ln-note">'+esc(q[3])+'<textarea rows="2" '+a+'>'+esc(v)+'</textarea></label>';
 return'<label>'+esc(q[3])+'<input type="number" inputmode="decimal" step="any" '+a+' value="'+esc(v)+'"></label>'}
 function lineHtml(i,x,l){var b='data-i="'+i+'" data-l="'+l+'" ';
-return'<div class="ln'+(x.on?'':' off')+'"><div class="row"><input type="checkbox" '+b+'data-c="on"'+(x.on?' checked':'')+'>'+
-'<label>Alert'+sel(TYPEOPTS,x.type,b+'data-c="type"')+'</label>'+CT[x.type][3].filter(function(q){return !(x.type=="reminder"&&q[0]=="date"&&x.f.event!="date")}).map(function(q){return fld(q,x.f[q[0]],i,l)}).join("")+
-'<button class="g" data-dl="'+i+','+l+'">×</button></div><div class="row sub">'+(x.type=="reminder"?'':'<label>Notify'+sel(NOTIFY,x.n,b+'data-c="n"')+'</label>'+
+return'<div class="ln'+(x.on?'':' off')+'"><div class="lh"><input type="checkbox" '+b+'data-c="on" aria-label="Alert on"'+(x.on?' checked':'')+'>'+
+'<label class="lt">Alert'+sel(TYPEOPTS,x.type,b+'data-c="type"')+'</label><button class="g" data-dl="'+i+','+l+'" aria-label="Delete this alert">×</button></div><div class="lg">'+CT[x.type][3].filter(function(q){return !(x.type=="reminder"&&q[0]=="date"&&x.f.event!="date")}).map(function(q){return fld(q,x.f[q[0]],i,l)}).join("")+
+'</div><div class="lg lg2">'+(x.type=="reminder"?'':'<label>Notify'+sel(NOTIFY,x.n,b+'data-c="n"')+'</label>'+
 (x.n=="repeat"?'<label>Every (min)<input type="number" '+b+'data-c="ev" value="'+esc(x.ev)+'"></label>':''))+
-'<label>Priority'+sel(PRIO,x.p,b+'data-c="p"')+'</label><label style="flex:1;min-width:130px">Note on the alert<input '+b+'data-c="note" value="'+esc(x.note)+'" placeholder="e.g. sell half" style="width:100%"></label></div>'+(x.type=="reminder"?'<small>Sent once a day, at the first check that day. Reminders due on a weekend go out the Friday before.</small>':'')+'</div>'}
+'<label>Priority'+sel(PRIO,x.p,b+'data-c="p"')+'</label><label class="ln-note">Note on the alert<input '+b+'data-c="note" value="'+esc(x.note)+'" placeholder="e.g. sell half"></label></div>'+(x.type=="reminder"?'<small>Sent once a day, at the first check that day. Reminders due on a weekend go out the Friday before.</small>':'')+'</div>'}
 function seg(attr,opts,val){return'<div class="seg" role="group">'+opts.map(function(o){return'<button type="button" class="'+(o[0]==val?'on':'')+'" '+attr.replace("%v",o[0])+'>'+esc(o[1])+'</button>'}).join("")+'</div>'}
 function pfld(l,h){return'<div class="fl"><span>'+l+'</span>'+h+'</div>'}
 function posPanel(t,i){var p=t.pos,has=!!(p.trades&&p.trades.length),E=eff(t),a=function(k){return'data-i="'+i+'" data-pos="'+k+'"'},
