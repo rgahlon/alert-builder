@@ -213,10 +213,13 @@ function PD(){return{e:"",sh:"",d:"",tp:"",sl:"",tr:"",pn:"rearm",cur:"USD",m:"a
 function pfees(p){return{buy:{t:p.fbt||"flat",v:p.fbv},sell:{t:p.fst||"flat",v:p.fsv}}}
 function pcalc(p){var F=pfees(p),tr=(p.trades||[]).map(function(t,i){return{t:t,i:i}}).sort(function(a,b){return a.t.date<b.t.date?-1:a.t.date>b.t.date?1:a.i-b.i}).map(function(x){return x.t});
 var sh=0,acb=0,real=0,fees=0,fb=0,fs=0,bought=0,sold=0,rows=[],err=[],first="";
-tr.forEach(function(t){var n=+t.sh,px=+t.px,gross=n*px,hf=t.fee!==""&&t.fee!=null,fee=hf?+t.fee:feeFor(F[t.side],gross);
-if(t.side=="buy"){if(!first)first=t.date;acb+=gross+fee;sh+=n;bought+=n;fees+=fee;fb+=fee;rows.push({t:t,fee:fee,amt:gross+fee,sh:sh,avg:acb/sh})}
-else{if(n>sh+1e-9){err.push("The sell on "+t.date+" is for "+n4(n)+" shares but you held "+n4(sh)+" then. It is left out of the math.");rows.push({t:t,fee:fee,amt:gross-fee,sh:sh,avg:sh?acb/sh:0,bad:true});return}
-var avg=acb/sh,cost=avg*n,proc=gross-fee;real+=proc-cost;acb-=cost;sh-=n;sold+=n;fees+=fee;fs+=fee;if(sh<1e-9){sh=0;acb=0}rows.push({t:t,fee:fee,amt:proc,real:proc-cost,sh:sh,avg:sh?acb/sh:0})}});
+var pc=p.cur||"USD";
+tr.forEach(function(t){var n=+t.sh,px=+t.px,gross0=n*px,hf=t.fee!==""&&t.fee!=null,fee0=hf?+t.fee:feeFor(F[t.side],gross0),tc=t.cur||pc,mu=1;
+if(tc!=pc){var r0=+t.fx>0?+t.fx:fxNow();if(!r0){err.push("The "+t.side+" on "+t.date+" is in "+tc+" and needs an exchange rate. Type one on the trade or in the portfolio rate. It is left out of the math.");rows.push({tc:tc,mu:1,t:t,fee:fee0,amt:0,sh:sh,avg:sh?acb/sh:0,bad:true});return}mu=pc=="CAD"?r0:1/r0}
+var gross=gross0*mu,fee=fee0*mu;
+if(t.side=="buy"){if(!first)first=t.date;acb+=gross+fee;sh+=n;bought+=n;fees+=fee;fb+=fee;rows.push({tc:tc,mu:mu,t:t,fee:fee,amt:gross+fee,sh:sh,avg:acb/sh})}
+else{if(n>sh+1e-9){err.push("The sell on "+t.date+" is for "+n4(n)+" shares but you held "+n4(sh)+" then. It is left out of the math.");rows.push({tc:tc,mu:mu,t:t,fee:fee,amt:gross-fee,sh:sh,avg:sh?acb/sh:0,bad:true});return}
+var avg=acb/sh,cost=avg*n,proc=gross-fee;real+=proc-cost;acb-=cost;sh-=n;sold+=n;fees+=fee;fs+=fee;if(sh<1e-9){sh=0;acb=0}rows.push({tc:tc,mu:mu,t:t,fee:fee,amt:proc,real:proc-cost,sh:sh,avg:sh?acb/sh:0})}});
 var cin=0,rec=0;rows.forEach(function(r){if(r.bad)return;if(r.t.side=="buy")cin+=r.amt;else rec+=r.amt;r.navg=r.sh?(cin-rec)/r.sh:0});
 var m=p.m=="cash",cash=cin-rec,ab=m?cash:acb;
 return{sh:sh,acb:ab,avg:sh?ab/sh:0,m:m,rec:rec,real:real,fees:fees,fb:fb,fs:fs,bought:bought,sold:sold,rows:rows,err:err,first:first}}
@@ -251,15 +254,17 @@ $("pft").innerHTML=(nofx?'<div class="callout">Some positions are in the other c
 stat("Market value",mny(mv,d),A(mv))+stat("Cost basis",mny(cb,d),sb("average cost (ACB)")+A(cb))+stat("Unrealized P/L",sgnS(un,d),(unp==null?"":sb(pct(unp)+" on your cost"))+A(un,1))+stat("Realized P/L",sgnS(rl,d),A(rl,1))+'</div>'+
 (miss?'<small class="mu">'+miss+' position'+(miss==1?"":"s")+' left out until a price is available.</small>':'')+'<small class="mu">Totals use average cost for every position and convert at the rate above. Currency gains since you bought are not included.</small>'}
 function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
-function addTrade(i){var t=S.t[i],g=function(k){return $(k+i)},m=g("tms"),sh=+g("tsh").value,px=g("tpx").value,date=g("tdt").value,side=document.querySelector('[data-sdi="'+i+'"].on').dataset.sd.split("|")[1],fe=g("tfe").value;
+function addTrade(i){var t=S.t[i],g=function(k){return $(k+i)},m=g("tms"),sh=+g("tsh").value,px=g("tpx").value,date=g("tdt").value,side=document.querySelector('[data-sdi="'+i+'"].on').dataset.sd.split("|")[1],fe=g("tfe").value,
+tc=document.querySelector('[data-sci="'+i+'"].on').dataset.sc.split("|")[1],pc=t.pos.cur||"USD",fx=g("tfx").value;
 if(!date||!(sh>0)||px===""||+px<0){m.textContent="Enter a date, shares above zero, and a price.";return}
-t.pos.trades=t.pos.trades||[];t.pos.trades.push({id:uid(),date:date,side:side,sh:sh,px:+px,fee:fe===""?"":+fe});
+if(tc!=pc&&!(+fx>0)&&!fxNow()){m.textContent="This order is in "+tc+". Type an exchange rate (CAD per 1 USD).";return}
+t.pos.trades=t.pos.trades||[];t.pos.trades.push({id:uid(),date:date,side:side,sh:sh,px:+px,fee:fe===""?"":+fe,cur:tc,fx:tc!=pc&&+fx>0?+fx:""});
 if(side=="sell"&&pcalc(t.pos).err.length){t.pos.trades.pop();m.textContent="You can\u2019t sell more shares than you held on that date.";return}
 t.pos.po=true;render()}
 function tradeRows(i,p){var c=pcalc(p),u=p.cur||"USD";if(!c.rows.length)return'<small class="mu">No trades yet. Add your first buy below. Sell alerts then use your cost per share automatically.</small>';
 return'<div class="tw"><table class="st"><thead><tr><th>Date</th><th>Side</th><th>Shares</th><th>Price</th><th>Fee</th><th>Amount</th><th>Result</th><th></th></tr></thead><tbody>'+c.rows.map(function(r){var t=r.t,b=t.side=="buy",
 res=r.bad?'<span class="dn">not counted</span>':p.m=="cash"?"net cost "+mny(r.navg,u)+" · "+n4(r.sh)+" held":b?"avg "+mny(r.avg,u)+" · "+n4(r.sh)+" held":sgnS(r.real,u)+" realized · "+n4(r.sh)+" held";
-return'<tr>'+td("Date",esc(t.date))+td("Side",b?"Buy":"Sell")+td("Shares",n4(t.sh))+td("Price",mny(+t.px,u))+td("Fee",mny(r.fee,u)+(t.fee===""?' <span class="sb" style="display:inline">auto</span>':''))+td("Amount",mny(r.amt,u))+td("Result",res)+
+return'<tr>'+td("Date",esc(t.date))+td("Side",b?"Buy":"Sell")+td("Shares",n4(t.sh))+td("Price",mny(+t.px,r.tc||u)+((r.tc&&r.tc!=u)?" "+r.tc:""))+td("Fee",mny(r.fee,u)+(t.fee===""?' <span class="sb" style="display:inline">auto</span>':''))+td("Amount",mny(r.amt,u)+(r.tc&&r.tc!=u&&!r.bad?'<span class="sb">from '+r.tc+' at '+(+(r.tc=="USD"?r.mu:1/r.mu).toFixed(4))+'</span>':""))+td("Result",res)+
 '<td class="del"><button class="g" data-delt="'+i+','+t.id+'" aria-label="Delete this trade">×</button></td></tr>'}).join("")+'</tbody></table></div>'}
 
 /* ---------- editor ---------- */
@@ -284,12 +289,12 @@ ro=function(l,v,ty){return pfld(l,'<input type="'+ty+'" disabled value="'+esc(v)
 fe=function(k,l){var ty=p["f"+k+"t"]||"flat";return pfld(l+" commission",'<div class="row" style="gap:8px;flex-wrap:nowrap">'+sg("f"+k+"t",[["flat","Flat $"],["pct","%"]],ty)+'<input type="number" inputmode="decimal" step="any" min="0" style="width:96px" '+a("f"+k+"v")+' value="'+esc(p["f"+k+"v"])+'" aria-label="'+l+' commission '+(ty=="pct"?"percent":"amount")+'"></div>')},
 lv=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()],lp=lv&&lv.price!=null?lv.price:null,u=p.cur||"USD";
 return'<div class="pbody pp">'+
-'<div class="sec"><h4>Currency, cost method and commissions</h4><div class="row" style="align-items:flex-end">'+pfld("Currency",sg("cur",[["USD","USD"],["CAD","CAD"]],u))+pfld("Cost method",sg("m",[["acb","Average cost"],["cash","Net cash"]],p.m))+'</div>'+
+'<div class="sec"><h4>Currency, cost method and commissions</h4><div class="row" style="align-items:flex-end">'+pfld("Position currency",sg("cur",[["USD","USD"],["CAD","CAD"]],u))+pfld("Cost method",sg("m",[["acb","Average cost"],["cash","Net cash"]],p.m))+'</div>'+
 '<div class="row" style="align-items:flex-end">'+fe("b","Buy")+fe("s","Sell")+'</div>'+
 '<small>Average cost adds commissions to your cost and sells do not change it. Net cash subtracts sell proceeds from what you paid. A trade with a blank commission uses the rate above. Type a fee on a trade to lock it.</small></div>'+
 '<div class="sec"><h4>Current price</h4><div class="row" style="align-items:flex-end">'+pfld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" style="width:140px" '+a("px")+' value="'+esc(p.px)+'" placeholder="'+(lp!=null?"live "+fmtn(lp):"live price")+'">')+(+p.px>0?'<button class="g" data-pxlive="'+i+'">Use live price</button>':'')+'</div><small>Leave blank to use the live price from your last run.</small></div>'+
-'<div class="sec"><h4>Add a trade</h4><div class="row" style="align-items:flex-end">'+pfld("Date",'<input type="date" id="tdt'+i+'" value="'+today()+'" style="width:160px">')+pfld("Buy or sell",seg('data-sd="'+i+'|%v" data-sdi="'+i+'"',[["buy","Buy"],["sell","Sell"]],"buy"))+
-pfld("Shares",'<input type="number" inputmode="decimal" step="any" min="0" id="tsh'+i+'" style="width:110px">')+pfld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" id="tpx'+i+'" style="width:110px">')+pfld("Commission",'<input type="number" inputmode="decimal" step="any" min="0" id="tfe'+i+'" placeholder="auto" style="width:110px">')+'<button data-addt="'+i+'">+ Add trade</button></div><small id="tms'+i+'" role="status"></small></div>'+
+'<div class="sec"><h4>Add a trade</h4><div class="row" style="align-items:flex-end">'+pfld("Date",'<input type="date" id="tdt'+i+'" value="'+today()+'" style="width:160px">')+pfld("Buy or sell",seg('data-sd="'+i+'|%v" data-sdi="'+i+'"',[["buy","Buy"],["sell","Sell"]],"buy"))+pfld("Paid in",seg('data-sc="'+i+'|%v" data-sci="'+i+'"',[["USD","USD"],["CAD","CAD"]],u))+pfld("FX rate",'<input type="number" inputmode="decimal" step="any" min="0" id="tfx'+i+'" style="width:100px" placeholder="'+(fxNow()||"CAD per USD")+'">')+
+pfld("Shares",'<input type="number" inputmode="decimal" step="any" min="0" id="tsh'+i+'" style="width:110px">')+pfld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" id="tpx'+i+'" style="width:110px">')+pfld("Commission",'<input type="number" inputmode="decimal" step="any" min="0" id="tfe'+i+'" placeholder="auto" style="width:110px">')+'<button data-addt="'+i+'">+ Add trade</button></div><small>Pick the currency the order was placed in and type its price in that currency. The page converts it to your position currency. FX rate is CAD per 1 USD on the trade date. Leave it blank to use the portfolio rate.</small><small id="tms'+i+'" role="status"></small></div>'+
 '<div class="sec"><h4>Trade history</h4><div data-hist="'+i+'">'+tradeRows(i,p)+'</div></div>'+
 '<div class="sec"><h4>Sell alerts</h4><div class="row" style="align-items:flex-end">'+
 (has?ro("Cost / share",E.e===""?"":E.e,"number")+ro("Shares held",E.sh===""?"":E.sh,"number")+ro("First buy",E.d,"date"):nu("Buy price $","e")+nu("Shares","sh")+pfld("Buy date",'<input type="date" '+a("d")+' value="'+esc(p.d)+'">'))+nu("Take profit %","tp")+nu("Stop loss %","sl")+nu("Trailing stop %","tr")+
@@ -342,6 +347,7 @@ else if(d.add!==undefined){S.t[+d.add].ls.push(newLine($("ty"+d.add).value));ren
 else if(d.ptog){var q5=d.ptog.split("|"),tg5=S.t[+q5[0]].pos;tg5.po=q5[1]=="focus"?true:!tg5.po;render();if(q5[1]=="focus"){var f5=$("tsh"+q5[0]);if(f5)f5.focus()}}
 else if(d.dsp){S.disp=d.dsp;gen()}
 else if(d.sg){var q3=d.sg.split("|");S.t[+q3[0]].pos[q3[1]]=q3[2];render()}
+else if(d.sc){Array.prototype.forEach.call(e.target.parentNode.children,function(b){b.classList.toggle("on",b===e.target)})}
 else if(d.sd){var q4=d.sd.split("|");Array.prototype.forEach.call(e.target.parentNode.children,function(b){b.classList.toggle("on",b===e.target)})}
 else if(d.addt!==undefined){e.preventDefault();addTrade(+d.addt)}
 else if(d.delt){e.preventDefault();var q2=d.delt.split(","),tp=S.t[+q2[0]].pos;tp.trades=tp.trades.filter(function(x){return x.id!=q2[1]});render()}
