@@ -202,8 +202,6 @@ tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10
 /* insights */
 :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--oth:#9aa3b2}
 @media (prefers-color-scheme:dark){:root{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--oth:#6b7385}}
-#ti .card{margin-bottom:16px}#ti .card>h2,#ti .card>.head{margin-bottom:12px}
-.ipls{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-4px 0 10px;font-size:14px}.ipls b{font-size:20px}
 .ib{display:grid;grid-template-columns:64px 1fr 150px;align-items:center;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}
 .ib .z{position:relative;height:18px}.ib .z::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--bd)}
 .ib .br{position:absolute;top:2px;height:14px;background:#16a34a;border-radius:0 4px 4px 0}.ib .br.n{background:#dc2626;border-radius:4px 0 0 4px}.ib .v{text-align:right;font-weight:600;white-space:nowrap}
@@ -218,17 +216,20 @@ tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10
 .ilg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin-top:8px}
 .ilg span::before{content:"";display:inline-block;width:16px;border-top:2px solid var(--c);margin-right:6px;vertical-align:middle}.ilg span.ds::before{border-top-style:dashed}
 .ils{display:flex;flex-direction:column}.ilr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd);font-variant-numeric:tabular-nums}.ilr:first-child{border-top:0}
-.ilr .t{font-weight:600}.ilr .m{font-size:12.5px;color:var(--mu)}.ilr .r{text-align:right;font-weight:700}
-.ich{display:inline-block;border-radius:999px;font-size:12px;font-weight:600;padding:1px 9px;border:1px solid var(--bd);margin-left:6px;vertical-align:middle;color:var(--mu)}
+.ilr .t{font-weight:600;font-size:15px}.ilr .m{font-size:13px;color:var(--mu);margin-top:2px}.ilr .r{text-align:right;font-weight:700}
+.ich{display:inline-block;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4;padding:2px 10px;border:1px solid var(--bd);margin-left:8px;vertical-align:middle;color:var(--mu)}
 .ich.ok{color:#15803d;border-color:#86c79c}.ich.w{color:#b45309;border-color:#e0b878}.ich.h{color:#b91c1c;border-color:#e3a0a0}.ich.i{color:var(--ac);border-color:var(--ac)}
 @media (prefers-color-scheme:dark){.ich.ok{color:#4ade80;border-color:#2f7a4a}.ich.w{color:#f0b254;border-color:#8a6420}.ich.h{color:#f87171;border-color:#8a3a3a}}
 .imt{height:8px;border-radius:4px;background:var(--bd);position:relative;margin-top:6px}.imt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.imt b{position:absolute;top:-4px;width:3px;height:16px;background:var(--tx);border-radius:2px}
 .idb{display:flex;align-items:flex-end;gap:6px;height:120px;margin:4px 0}.idb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}.idb i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--s3)}.idb span{font-size:11px;color:var(--mu)}
-.iwfm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.iwfm label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--mu)}.iwfm input,.iwfm select{width:100%}
-.iwres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.iwres>div{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;min-width:0}.iwres .k{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mu);font-weight:600}.iwres .v{font-size:18px;font-weight:700;margin-top:2px;overflow-wrap:anywhere}.iwres .s{font-size:12px;color:var(--mu)}
-@media (max-width:760px){.iwfm,.iwres{grid-template-columns:1fr 1fr}.ib{grid-template-columns:52px 1fr 124px;gap:8px}.ib .v{font-size:13px}}
-.isecs{display:flex;flex-direction:column}.isec{position:relative}.imv{position:absolute;top:10px;right:10px;display:flex;gap:4px;z-index:2}.imv button{min-height:28px;padding:0 8px;font-size:12px}.isec>h2{padding-right:80px}.isec>.head{padding-right:84px}.isec>.head .seg{margin-left:auto}
-@media (max-width:760px){.isec>.head{flex-wrap:wrap}}
+.iwfm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;margin-bottom:12px}.iwfm label{display:flex;flex-direction:column;gap:4px}.iwfm input,.iwfm select{width:100%}
+#ti .isec{margin:0 0 16px}#ti .row.head{margin:0 0 16px}#ti .row.head .row.hc{width:auto}
+#ti .imv{display:flex;gap:4px;margin-left:auto}#ti .imv button{min-height:32px;min-width:34px;padding:0 8px;font-size:12px}
+#ti .head .seg{margin-left:auto}#ti .head .seg+.imv{margin-left:0}
+#ti .fl>.seg{display:inline-flex!important;width:auto!important}#ti .fl>.seg button{flex:none!important;padding:0 14px!important}#ti .gr{margin:0 0 16px}#ti .ch{margin:0 0 16px}
+#ti .sec2{margin:16px 0 8px;font-size:15px;font-weight:650}
+@media (max-width:760px){.iwfm{grid-template-columns:1fr 1fr}.ib{grid-template-columns:52px 1fr 124px;gap:8px}.ib .v{font-size:13px}
+#ti .row.head{flex-wrap:wrap}#ti .head .seg+.imv{margin-left:auto}#ti .head .seg{order:3;flex:1 1 100%;display:flex;margin-left:0}#ti .head .seg button{flex:1;padding:0 6px}#ti .row.head .row button{flex:1}#ti .row.head .imv button{flex:none}}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -262,17 +263,18 @@ tr.wempty td{text-align:left!important;color:var(--mu);font-size:13px;padding:10
 <details class="bigsec" data-big="b"><summary><h2>Recent alerts</h2><span class="mu">what has fired lately</span></summary><div class="bigbody"><div class="card"><div id="hist"></div></div></div></details>
 </div>
 <div id="ti" hidden>
-<div class="row head"><h2>Insights</h2><div class="fl" style="margin-left:auto"><span>Show amounts in</span><div class="seg" id="isp"><button type="button" data-isp="CAD">CAD</button><button type="button" data-isp="USD">USD</button></div></div></div>
-<div class="row" style="margin:0 0 12px;gap:10px"><p class="mu" id="inote" style="margin:0;font-size:13px"></p><div class="row" style="margin-left:auto"><button class="g" id="ireload">Reload</button><button id="ipull">Pull fresh data</button></div></div><div id="imsg" class="mu" style="font-size:13px;margin:0 0 10px" role="status"></div>
-<div class="card" id="iempty" hidden>Add trades to a stock first (on the Portfolio tab, press Add position). Your insights appear here once a position and a price are available.</div>
+<div class="card"><div class="row head"><h2>Your insights</h2><div class="row" style="margin-left:auto"><button class="g" id="ireload">Reload</button><button id="ipull">Pull fresh data</button></div></div>
+<p class="mu" id="inote" style="margin:4px 0 12px;font-size:13px"></p><div id="imsg" class="mu" style="font-size:13px;margin:0 0 12px" role="status"></div>
+<div class="fl"><span>Show amounts in</span><div class="seg" id="isp"><button type="button" data-isp="CAD">CAD</button><button type="button" data-isp="USD">USD</button></div></div></div>
+<div class="card" id="iempty" hidden>Add trades to a stock first (on the Portfolio tab, press Add / edit trades). Your insights appear here once a position and a price are available.</div>
 <div id="ibody" class="isecs">
-<div class="card isec" data-isec="pl"><h2>Today's profit and loss</h2><div id="ipl"></div></div>
-<div class="card isec" data-isec="al"><div class="row head"><h2>Allocation</h2><div class="seg" id="iag" style="margin-left:auto"></div></div><div id="ial"></div></div>
-<div class="card isec" data-isec="hs"><div class="row head"><h2>Value history</h2><div class="seg" id="irg" style="margin-left:auto"></div></div><div id="ihs"></div></div>
-<div class="card isec" data-isec="rk"><h2>Risk check</h2><div id="irk"></div></div>
-<div class="card isec" data-isec="dv"><h2>Dividends</h2><div id="idv"></div></div>
-<div class="card isec" data-isec="cu"><h2>Coming up</h2><div id="icu"></div></div>
-<div class="card isec" data-isec="wi"><div class="row head"><h2>What if</h2><div class="seg" id="iws" style="margin-left:auto"><button type="button" data-iws="buy" class="on">Buy</button><button type="button" data-iws="sell">Sell</button></div></div><div id="iwf"></div><div id="iwr"></div></div>
+<div class="card isec" data-isec="pl"><div class="row head"><h2>Today's profit and loss</h2><span class="imv"></span></div><div id="ipl"></div></div>
+<div class="card isec" data-isec="al"><div class="row head"><h2>Allocation</h2><div class="seg" id="iag"></div><span class="imv"></span></div><div id="ial"></div></div>
+<div class="card isec" data-isec="hs"><div class="row head"><h2>Value history</h2><div class="seg" id="irg"></div><span class="imv"></span></div><div id="ihs"></div></div>
+<div class="card isec" data-isec="rk"><div class="row head"><h2>Risk check</h2><span class="imv"></span></div><div id="irk"></div></div>
+<div class="card isec" data-isec="dv"><div class="row head"><h2>Dividends</h2><span class="imv"></span></div><div id="idv"></div></div>
+<div class="card isec" data-isec="cu"><div class="row head"><h2>Coming up</h2><span class="imv"></span></div><div id="icu"></div></div>
+<div class="card isec" data-isec="wi"><div class="row head"><h2>What if</h2><div class="seg" id="iws"><button type="button" data-iws="buy" class="on">Buy</button><button type="button" data-iws="sell">Sell</button></div><span class="imv"></span></div><div id="iwf"></div><div id="iwr"></div></div>
 </div>
 </div>
 <div id="tw" hidden>
@@ -744,7 +746,8 @@ o.push({t:t,sym:t.sym.toUpperCase(),p:p,c:c,u:u,qc:qc,s:sy,inf:inf,st:st,mv:mv,p
 var iCols=["--s1","--s2","--s3","--s4","--s5","--s6","--s7"];
 function iPL(H){var rows=[],tot=0,prev=0,miss=0;H.forEach(function(h){var pc=h.inf.prev_close,pr=h.s.price;if(pc==null||pr==null){miss++;return}var v=icv(h.c.sh*(pr-pc),h.qc);if(v==null)return;rows.push({sym:h.sym.replace(/\.(TO|V|CN|NE)$/i,""),v:v,p:h.inf.chg_pct});tot+=v;prev+=icv(h.c.sh*pc,h.qc)||0});
 rows.sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});var mx=Math.max.apply(0,rows.map(function(r){return Math.abs(r.v)}).concat([1]));
-var h='<div class="ipls"><span><b class="'+iCls(tot)+'">'+i$(tot,1)+'</b></span><span class="mu">'+(prev?(tot>=0?"+":"-")+Math.abs(tot/prev*100).toFixed(1)+"% since yesterday's close":"")+'</span></div>';
+var best=rows.filter(function(r){return r.v>0})[0],worst=rows.slice().sort(function(a,b){return a.v-b.v})[0];if(worst&&worst.v>=0)worst=null;
+var h='<div class="gr">'+stat("Today",'<span class="'+iCls(tot)+'">'+i$(tot,1)+'</span>',prev?sb((tot>=0?"+":"-")+Math.abs(tot/prev*100).toFixed(1)+"% since yesterday's close"):"")+(best?stat("Biggest gain",'<span class="up">'+i$(best.v,1)+'</span>',sb(esc(best.sym))):"")+(worst?stat("Biggest drop",'<span class="dn">'+i$(worst.v,1)+'</span>',sb(esc(worst.sym))):"")+'</div>';
 h+=rows.map(function(r){return'<div class="ib"><b>'+esc(r.sym)+'</b><div class="z"><div class="br'+(r.v<0?" n":"")+'" style="width:'+(Math.abs(r.v)/mx*48)+'%;'+(r.v<0?"right":"left")+':50%"></div></div><div class="v '+iCls(r.v)+'">'+i$(r.v,1)+(r.p!=null?" ("+(r.p>=0?"+":"")+r.p.toFixed(1)+"%)":"")+'</div></div>'}).join("");
 if(miss)h+='<small class="mu">'+miss+' stock'+(miss==1?"":"s")+' left out until a price from the last run is available.</small>';
 if(!rows.length&&!miss)h='<small class="mu">No prices yet.</small>';return h}
@@ -790,7 +793,7 @@ s+='<path d="'+ln(v)+"L"+X(D.length-1)+" "+Y(0)+"L"+X(0)+" "+Y(0)+'Z" fill="var(
 var ev={};(SR.fl||[]).forEach(function(f){ev[f.i]=(ev[f.i]||0)+f.v});Object.keys(ev).forEach(function(k){var j=+k-i0;if(j<0||j>=D.length||Math.abs(ev[k])<1)return;var up=ev[k]>0,x=X(j),y=Y(0)-5;s+='<path d="'+(up?"M"+(x-5)+" "+y+"L"+(x+5)+" "+y+"L"+x+" "+(y-9)+"Z":"M"+(x-5)+" "+(y-9)+"L"+(x+5)+" "+(y-9)+"L"+x+" "+y+"Z")+'" fill="var(--tx)" stroke="var(--card)" stroke-width="2"/>'});
 s+='<circle cx="'+X(D.length-1)+'" cy="'+Y(v[v.length-1])+'" r="5" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/><line id="ixh" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--mu)" style="display:none"/><circle id="ixd" r="5" fill="var(--s1)" stroke="var(--card)" stroke-width="2" style="display:none"/><rect id="ihit" x="'+L+'" y="'+T+'" width="'+pw+'" height="'+ph+'" fill="transparent"/></svg>';
 var gain=v[v.length-1]-v[0],ch=c[c.length-1]-c[0];
-el.innerHTML='<div class="mu" style="font-size:13px;margin-bottom:8px">Over this range your value changed by <b class="'+iCls(gain)+'">'+i$(gain,1)+'</b>'+(Math.abs(ch)>1?", of which "+i$(ch,1)+" was money you added or took out.":".")+'</div><div id="ihc">'+s+'<div class="itt" id="itt"></div></div><div class="ilg"><span style="--c:var(--s1)">Market value</span><span class="ds" style="--c:var(--mu)">Money you put in</span><span style="--c:var(--tx)">▲ buy &nbsp;▼ sell</span></div><small class="mu" style="display:block;margin-top:8px">Built from your trades and the saved daily closes, converted at today\'s exchange rate.'+(SR.miss.length?" Missing price history for "+esc(SR.miss.join(", "))+".":"")+'</small>';
+el.innerHTML='<div class="gr">'+stat("Market value",i$(v[v.length-1]),sb("on "+iFd(D[D.length-1])))+stat("Money put in",i$(c[c.length-1]),sb(Math.abs(ch)>1?(ch>0?"+":"-")+i$(Math.abs(ch))+" in this range":"no change in this range"))+stat("Gain over this range",'<span class="'+iCls(gain)+'">'+i$(gain,1)+'</span>',sb("includes money added or taken out"))+'</div><div id="ihc">'+s+'<div class="itt" id="itt"></div></div><div class="ilg"><span style="--c:var(--s1)">Market value</span><span class="ds" style="--c:var(--mu)">Money you put in</span><span style="--c:var(--tx)">▲ buy &nbsp;▼ sell</span></div><small class="mu" style="display:block;margin-top:8px">Built from your trades and the saved daily closes, converted at today\'s exchange rate.'+(SR.miss.length?" Missing price history for "+esc(SR.miss.join(", "))+".":"")+'</small>';
 var hit=$("ihit"),xh=$("ixh"),xd=$("ixd"),tt=$("itt"),box=$("ihc");
 hit.addEventListener("pointermove",function(e){var rc=box.getBoundingClientRect(),px=(e.clientX-rc.left)*(W/rc.width),i=Math.max(0,Math.min(D.length-1,Math.round((px-L)/pw*(D.length-1))));
 xh.setAttribute("x1",X(i));xh.setAttribute("x2",X(i));xh.style.display="";xd.setAttribute("cx",X(i));xd.setAttribute("cy",Y(v[i]));xd.style.display="";
@@ -820,7 +823,7 @@ var sum=0,nxt=null,lastAmt=yr[yr.length-1][1];yr.forEach(function(x){var nd=iAdd
 var ps=yr.reduce(function(a,x){return a+x[1]},0);rows.push({sym:h.sym,sum:sum,n:yr.length,nxt:nxt,amt:lastAmt,y:h.px&&h.qc==h.u?ps/ h.px*100:(h.s.price?ps/h.s.price*100:null),sh:h.c.sh,ccy:h.qc})});
 if(!any&&!rows.length)return'<small class="mu">No dividend data yet. It arrives with the next run of the updated alerts.py.</small>';
 rows.sort(function(a,b){return b.sum-a.sum});var mx=Math.max.apply(0,mk.map(function(k){return mon[k]}).concat([1]));
-var h='<div class="ipls"><span class="mu">Expected income, next 12 months</span><b>'+i$(tot)+'</b></div><div class="idb">'+mk.map(function(k){return'<div title="'+IMO[k%12]+": "+i$(mon[k])+'"><i style="height:'+Math.max(2,mon[k]/mx*100)+'%"></i><span>'+IMO[k%12]+'</span></div>'}).join("")+'</div>';
+var mvt=H.reduce(function(a,x){return a+x.mv},0),h='<div class="gr">'+stat("Expected income",i$(tot),sb("next 12 months"))+stat("Average per month",i$(tot/12),"")+stat("Yield on your value",mvt>0?(tot/mvt*100).toFixed(1)+"%":"–",sb("estimated"))+'</div><div class="idb">'+mk.map(function(k){return'<div title="'+IMO[k%12]+": "+i$(mon[k])+'"><i style="height:'+Math.max(2,mon[k]/mx*100)+'%"></i><span>'+IMO[k%12]+'</span></div>'}).join("")+'</div>';
 h+='<div class="ils" style="margin-top:8px">'+rows.map(function(r){return'<div class="ilr"><div><div class="t">'+esc(r.sym)+(r.nxt?iChip("i","Next ex-date "+iFd(r.nxt).replace(/, \d+$/,"")):"")+'</div><div class="m">'+r.n+' payment'+(r.n==1?"":"s")+' a year · '+(+r.amt).toFixed(2)+' '+r.ccy+' per share · '+n4(r.sh)+' shares'+(r.y?" · yield "+r.y.toFixed(1)+"%":"")+'</div></div><div class="r">'+i$(r.sum)+'</div></div>'}).join("")+(none.length?'<div class="ilr"><div><div class="t">'+esc(none.join(", "))+'</div><div class="m">No dividend in the last 12 months</div></div><div class="r mu">'+i$(0)+'</div></div>':"")+'</div>';
 h+='<small class="mu" style="display:block;margin-top:8px">Estimate: repeats the payments of the last 12 months on the shares you hold now.</small>';return{h:h,rows:rows}}
 function iCU(H,DV){var td=today(),end=new Date(Date.now()+30*864e5).toISOString().slice(0,10),ev=[];
@@ -835,19 +838,19 @@ function iWF(H){var f=$("iwf"),sig=H.map(function(h){return h.sym}).join(",");if
 f.innerHTML='<div class="iwfm"><label>Stock<select id="iwsym">'+H.map(function(h){return'<option'+(h.sym==IW.sym?" selected":"")+'>'+esc(h.sym)+'</option>'}).join("")+'</select></label><label>Shares<input id="iwsh" type="number" inputmode="decimal" min="0" step="any" value="'+esc(IW.sh)+'"></label><label><span id="iwpl">Price</span><input id="iwpx" type="number" inputmode="decimal" min="0" step="any" value="'+esc(IW.px)+'"></label><label>Commission<input id="iwfe" type="number" inputmode="decimal" min="0" step="any" placeholder="auto" value="'+esc(IW.fee)+'"></label></div>'}
 function iWR(H){var r=$("iwr"),h=H.filter(function(x){return x.sym==IW.sym})[0];if(!h){r.innerHTML="";return}
 Array.prototype.forEach.call($("iws").children,function(b){b.classList.toggle("on",b.dataset.iws==IW.side)});$("iwpl").textContent="Price ("+h.u+")";$("iwpx").placeholder="live "+(+h.px).toFixed(2);
-var sh=+IW.sh;if(!(sh>0)){r.innerHTML='<p class="mu" style="margin:12px 0 0;font-size:13px">Type a number of shares to see what a '+IW.side+' would do. Nothing is saved or sent.</p>';return}
+var sh=+IW.sh;if(!(sh>0)){r.innerHTML='<p class="mu" style="margin:0;font-size:13px">Type a number of shares to see what a '+IW.side+' would do. Nothing is saved or sent.</p>';return}
 var px=IW.px!==""?+IW.px:h.px,nt={id:"w!",date:today(),side:IW.side,sh:sh,px:px,fee:IW.fee,cur:h.u,fx:""},p2=Object.assign({},h.p,{trades:h.p.trades.concat([nt])}),c2=pcalc(p2),
 bad=c2.err.filter(function(e){return e.indexOf("needs")>=0||e.indexOf("left out")>=0});
 var row=c2.rows.filter(function(x){return x.t===nt})[0];if(!row||row.bad){r.innerHTML='<div class="callout">'+esc(c2.err.slice(-1)[0]||"This trade could not be calculated.")+'</div>';return}
 var s2=pstats(p2,c2,h.px),u=h.u,tot=H.reduce(function(a,x){return a+x.mv},0),after=icv(s2.mv,u),totA=tot-h.mv+after,wb=h.mv/tot*100,wa=totA>0?after/totA*100:0;
-var cell=function(k,v,s,cl){return'<div><div class="k">'+k+'</div><div class="v '+(cl||"")+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':"")+'</div>'};
+var cell=function(k,v,sub,cl){return stat(k,cl?'<span class="'+cl+'">'+v+'</span>':v,sub?sb(sub):"")};
 var lbl=c2.m?"Net cost / share":"Average cost / share";
 var o=cell(IW.side=="buy"?"Cost of this buy":"Cash you get",mny(row.amt,u),"includes "+mny(row.fee,u)+" commission")+cell("New "+lbl.toLowerCase(),c2.sh?mny(c2.avg,u):"–","was "+mny(h.c.avg,u))+
 cell("New break-even",s2.be==null?"–":s2.be<=0?"Covered":mny(s2.be,u),h.st.be==null?"":"was "+(h.st.be<=0?"covered":mny(h.st.be,u)))+cell("Shares after",n4(c2.sh),"was "+n4(h.c.sh))+
 cell(h.sym+" share of portfolio",wa.toFixed(1)+"%","was "+wb.toFixed(1)+"%",wa>40?"dn":"")+(IW.side=="sell"&&!c2.m?cell("Profit on this sale",sgnS(row.real,u),"after commission"):cell("Total P/L after",sgnS(s2.total,u),"was "+mny(h.st.total,u,true)));
-r.innerHTML='<div class="iwres">'+o+'</div><small class="mu" style="display:block;margin-top:10px">Uses the price '+(IW.px!==""?"you typed":"from the last run")+' and your current commission rates. Nothing is saved or sent.</small>'}
+r.innerHTML='<div class="gr">'+o+'</div><small class="mu" style="display:block">Uses the price '+(IW.px!==""?"you typed":"from the last run")+' and your current commission rates. Nothing is saved or sent.</small>'}
 var iBusy=false;
-function iOrder(){var box=$("ibody"),o=S.iord||[];o.forEach(function(k,i){var el=box.querySelector('[data-isec="'+k+'"]');if(!el)return;box.appendChild(el);var mv=el.querySelector(".imv");if(!mv){mv=document.createElement("div");mv.className="imv";el.insertBefore(mv,el.firstChild)}
+function iOrder(){var box=$("ibody"),o=S.iord||[];o.forEach(function(k,i){var el=box.querySelector('[data-isec="'+k+'"]');if(!el)return;box.appendChild(el);var mv=el.querySelector(".imv");if(!mv)return;
 mv.innerHTML='<button class="g" data-imu="'+k+'" aria-label="Move section up"'+(i==0?" disabled":"")+'>▲</button><button class="g" data-imd="'+k+'" aria-label="Move section down"'+(i==o.length-1?" disabled":"")+'>▼</button>'})}
 function insUI(){if(!$("ti")||$("ti").hidden)return;iOrder();var H=iHold(),has=S.t.some(function(t){return t.pos.trades&&t.pos.trades.length});
 Array.prototype.forEach.call($("isp").children,function(b){b.classList.toggle("on",b.dataset.isp==iD())});
