@@ -151,6 +151,7 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 .pbody .st tr{position:relative}.pbody td.del{position:absolute;top:6px;right:6px;padding:0;border:0;width:auto}.pbody .st td[data-l="Date"]{padding-right:44px}
 .pbody td.del button{min-height:34px;padding:0 10px}
 }
+.feebox{margin:8px 0}.feebox>summary{min-height:36px}.feebox #feelist{margin-top:8px}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -159,7 +160,8 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 <p class="s">Your stocks at a glance are first. Below them, add stocks and set their alerts, then press <b>Save to GitHub</b> in the bar at the bottom of the screen.</p>
 <div class="card"><div class="row head"><h2>Your stocks at a glance</h2><div class="row" style="margin-left:auto"><button class="g" id="aexp">Show alerts</button><button class="g" id="acol">Hide alerts</button><button class="g" id="rf">Refresh values</button></div></div>
 <div id="asof" class="mu" style="font-size:13px;margin:4px 0 8px"></div>
-<div id="pfbox" hidden><h3 style="margin:8px 0 4px;font-size:16px">Portfolio</h3><div class="row" style="align-items:flex-end;margin:8px 0"><div class="fl"><span>Show totals in</span><div class="seg" id="disp"><button type="button" data-dsp="CAD">CAD</button><button type="button" data-dsp="USD">USD</button></div></div><label>USD to CAD rate<input id="fxin" type="number" step="any" inputmode="decimal"></label><button class="g" id="fxlive" hidden>Use live rate</button><small id="fxn" class="mu"></small></div><div id="pft" style="margin-bottom:16px"></div></div>
+<div id="pfbox" hidden><h3 style="margin:8px 0 4px;font-size:16px">Portfolio</h3><div class="row" style="align-items:flex-end;margin:8px 0"><div class="fl"><span>Show totals in</span><div class="seg" id="disp"><button type="button" data-dsp="CAD">CAD</button><button type="button" data-dsp="USD">USD</button></div></div><label>USD to CAD rate<input id="fxin" type="number" step="any" inputmode="decimal"></label><button class="g" id="fxlive" hidden>Use live rate</button><small id="fxn" class="mu"></small></div><details class="feebox"><summary><b>Commissions</b><span class="mu" id="feesum"></span></summary><div id="feelist"></div></details>
+<div id="pft" style="margin:16px 0"></div></div>
 <div id="sum"></div></div>
 <details class="bigsec" data-big="a"><summary><h2>Your stocks and GitHub connection</h2><span class="mu">add stocks, set alerts, connect and save</span></summary><div class="bigbody"><div class="card"><h2>1. Your stocks</h2>
 <div class="row"><input id="sym" placeholder="Ticker, e.g. PLTR" style="width:150px" autocapitalize="characters">
@@ -210,11 +212,16 @@ function n4(v){return String(+(+v).toFixed(4))}
 function mny(v,cur,sg){if(v==null||isNaN(v))return"–";try{return new Intl.NumberFormat("en-CA",{style:"currency",currency:cur,signDisplay:sg?"exceptZero":"auto"}).format(v)}catch(e){return(v<0?"-":"")+cur+" "+Math.abs(v).toFixed(2)}}
 function sgnS(v,cur){return'<span class="'+(v>=0?"up":"dn")+'">'+mny(v,cur,true)+'</span>'}
 function PD(){return{e:"",sh:"",d:"",tp:"",sl:"",tr:"",pn:"rearm",cur:"USD",m:"acb",fbt:"flat",fbv:"",fst:"flat",fsv:"",px:"",trades:[]}}
+function feeRule(side,date){var L=(S.fees||[]).slice().sort(function(a,b){var x=a.from||"",y=b.from||"";return x<y?-1:x>y?1:0});if(!L.length)return{t:"flat",v:0};var r=L[0];L.forEach(function(x){if((x.from||"")<=date)r=x});return side=="buy"?{t:r.bt,v:+r.bv||0}:{t:r.st,v:+r.sv||0}}
+function feeAt(side,date,gross,tc){var r=feeRule(side,date);if(r.t=="pct")return gross*r.v/100;if(tc=="CAD")return r.v;var fx=fxNow();return fx?r.v/fx:(r.v?null:0)}
+function curFee(side,pc){var r=feeRule(side,today());if(r.t=="pct")return r;var v=toPos(r.v,"CAD",pc);return{t:"flat",v:v==null?0:v}}
+function fdesc(r){return r.t=="pct"?r.v+"%":mny(r.v,"CAD")}
 function pfees(p){return{buy:{t:p.fbt||"flat",v:p.fbv},sell:{t:p.fst||"flat",v:p.fsv}}}
 function pcalc(p){var F=pfees(p),tr=(p.trades||[]).map(function(t,i){return{t:t,i:i}}).sort(function(a,b){return a.t.date<b.t.date?-1:a.t.date>b.t.date?1:a.i-b.i}).map(function(x){return x.t});
 var sh=0,acb=0,real=0,fees=0,fb=0,fs=0,bought=0,sold=0,rows=[],err=[],first="";
 var pc=p.cur||"USD";
-tr.forEach(function(t){var n=+t.sh,px=+t.px,gross0=n*px,hf=t.fee!==""&&t.fee!=null,fee0=hf?+t.fee:feeFor(F[t.side],gross0),tc=t.cur||pc,mu=1;
+tr.forEach(function(t){var n=+t.sh,px=+t.px,gross0=n*px,hf=t.fee!==""&&t.fee!=null,tc=t.cur||pc,mu=1,fee0=hf?+t.fee:feeAt(t.side,t.date,gross0,tc);
+if(fee0==null){err.push("The "+t.side+" on "+t.date+" needs the USD to CAD rate to convert your CAD commission. Set it at the top of the page. It is left out of the math.");rows.push({tc:tc,mu:1,t:t,fee:0,amt:0,sh:sh,avg:sh?acb/sh:0,bad:true});return}
 if(tc!=pc){var r0=+t.fx>0?+t.fx:fxNow();if(!r0){err.push("The "+t.side+" on "+t.date+" is in "+tc+" and needs an exchange rate. Set the USD to CAD rate at the top of the page. It is left out of the math.");rows.push({tc:tc,mu:1,t:t,fee:fee0,amt:0,sh:sh,avg:sh?acb/sh:0,bad:true});return}mu=pc=="CAD"?r0:1/r0}
 var gross=gross0*mu,fee=fee0*mu;
 if(t.side=="buy"){if(!first)first=t.date;acb+=gross+fee;sh+=n;bought+=n;fees+=fee;fb+=fee;rows.push({tc:tc,mu:mu,t:t,fee:fee,amt:gross+fee,sh:sh,avg:acb/sh})}
@@ -223,7 +230,7 @@ var avg=acb/sh,cost=avg*n,proc=gross-fee;real+=proc-cost;acb-=cost;sh-=n;sold+=n
 var cin=0,rec=0;rows.forEach(function(r){if(r.bad)return;if(r.t.side=="buy")cin+=r.amt;else rec+=r.amt;r.navg=r.sh?(cin-rec)/r.sh:0});
 var m=p.m=="cash",cash=cin-rec,ab=m?cash:acb;
 return{sh:sh,acb:ab,avg:sh?ab/sh:0,m:m,rec:rec,real:real,fees:fees,fb:fb,fs:fs,bought:bought,sold:sold,rows:rows,err:err,first:first}}
-function pstats(p,c,px){var F=pfees(p),mv=c.sh*px,sf=c.sh?feeFor(F.sell,mv):0,un=mv-c.acb,be=null;
+function pstats(p,c,px){var F={sell:curFee("sell",p.cur||"USD")},mv=c.sh*px,sf=c.sh?feeFor(F.sell,mv):0,un=mv-c.acb,be=null;
 if(c.sh){be=F.sell.t=="pct"?c.acb/(c.sh*(1-(+F.sell.v||0)/100)):(c.acb+(+F.sell.v||0))/c.sh}
 return{mv:mv,sf:sf,un:un,unp:c.acb>0?un/c.acb*100:null,unNet:un-sf,be:be,total:c.m?(mv-sf-c.acb):c.real+un-sf}}
 function eff(t){var p=t.pos;if(p.trades&&p.trades.length){var c=pcalc(p),ec=c.sh>0&&c.avg>0?toPos(c.avg,p.cur||"USD",quoteCur(t)):null;return{e:ec!=null&&ec>0?+ec.toFixed(4):"",sh:c.sh>0?+c.sh.toFixed(4):"",d:c.first||"",auto:true}}return{e:p.e,sh:p.sh,d:p.d,auto:false}}
@@ -244,7 +251,7 @@ g+=c.m?stat(c.acb<0?"Cash taken out (net)":"Net cash still in",mny(Math.abs(c.ac
 if(st)g+=stat("Total P/L",sgnS(st.total,u),sb("realized + unrealized")+A(st.total,1));
 g+=stat("Commissions paid",mny(c.fees,u),sb("buys "+mny(c.fb,u)+" · sells "+mny(c.fs,u)));
 return(c.err.length?'<div class="callout"><b>Check your trades</b><ul class="sm">'+c.err.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div>':"")+'<div class="gr pg">'+g+'</div>'}
-function pfUpdate(){var L=S.t.filter(function(t){return t.pos.trades&&t.pos.trades.length}),box=$("pfbox");box.hidden=!L.length;if(!L.length)return;
+function pfUpdate(){var L=S.t.filter(function(t){return t.pos.trades&&t.pos.trades.length}),box=$("pfbox");box.hidden=!S.t.length;
 var d=S.disp,fx=fxNow(),mv=0,cb=0,un=0,rl=0,miss=0,nofx=false;
 var cv=function(v,cur){if(cur==d)return v;if(!fx){nofx=true;return 0}return d=="CAD"?v*fx:v/fx};
 L.forEach(function(t){var p=Object.assign({},t.pos,{m:"acb"}),c=pcalc(p),px=pxFor(t),u=p.cur||"USD";if(px==null){miss++;return}var s=pstats(p,c,px);
@@ -253,9 +260,15 @@ var o=d=="CAD"?"USD":"CAD",A=function(v,sg){return fx?sb(mny(d=="CAD"?v/fx:v*fx,
 Array.prototype.forEach.call($("disp").children,function(b){b.classList.toggle("on",b.dataset.dsp==d)});var fi=$("fxin");if(document.activeElement!==fi)fi.value=S.fx!==""&&S.fx!=null?S.fx:(ST&&ST.fx?ST.fx:"");
 $("fxlive").hidden=!(ST&&ST.fx&&+S.fx>0);
 $("fxn").textContent=+S.fx>0?"Your rate"+(ST&&ST.fx?" (live: "+ST.fx+")":""):ST&&ST.fx?"Live rate":"No live rate yet. Type one.";
-$("pft").innerHTML=(nofx?'<div class="callout">Some positions are in the other currency. Type an exchange rate to include them.</div>':"")+'<div class="gr">'+
+$("pft").innerHTML=!L.length?"":(nofx?'<div class="callout">Some positions are in the other currency. Type an exchange rate to include them.</div>':"")+'<div class="gr">'+
 stat("Market value",mny(mv,d),A(mv))+stat("Cost basis",mny(cb,d),sb("average cost (ACB)")+A(cb))+stat("Unrealized P/L",sgnS(un,d),(unp==null?"":sb(pct(unp)+" on your cost"))+A(un,1))+stat("Realized P/L",sgnS(rl,d),A(rl,1))+'</div>'+
 (miss?'<small class="mu">'+miss+' position'+(miss==1?"":"s")+' left out until a price is available.</small>':'')+'<small class="mu">Totals use average cost for every position and convert at the rate above. Currency gains since you bought are not included.</small>'}
+function feSide(x,k,l){var tk=k+"t",vk=k+"v";return'<div class="fl"><span>'+l+' commission</span><div class="row" style="gap:8px;flex-wrap:nowrap">'+seg('data-fs="'+x.id+'|'+tk+'|%v"',[["flat","Flat $ (CAD)"],["pct","%"]],x[tk]||"flat")+'<input type="number" inputmode="decimal" step="any" min="0" style="width:96px" data-fe="'+x.id+'|'+vk+'" value="'+esc(x[vk])+'" aria-label="'+l+' commission amount"></div></div>'}
+function feeSum(){$("feesum").textContent="now: buy "+fdesc(feeRule("buy",today()))+" · sell "+fdesc(feeRule("sell",today()))}
+function feesUI(){var L=(S.fees||[]).slice().sort(function(a,b){var x=a.from||"",y=b.from||"";return x<y?-1:x>y?1:0});
+$("feelist").innerHTML='<small class="mu">Amounts are in CAD. USD trades are converted at the rate above. Each rate applies to trades dated on or after its start date, so adding a new rate never changes past trades. Leave the first start date blank for "since the beginning".</small>'+
+L.map(function(x){return'<div class="row" style="align-items:flex-end;margin-top:12px"><div class="fl"><span>Starts</span><input type="date" data-fe="'+x.id+'|from" value="'+esc(x.from||"")+'" style="width:160px"></div>'+feSide(x,"b","Buy")+feSide(x,"s","Sell")+(L.length>1?'<button class="g" data-fdel="'+x.id+'" aria-label="Remove this rate">×</button>':'')+'</div>'}).join("")+
+'<div class="row" style="margin-top:12px"><button class="g" data-fadd="1">+ Add a new rate</button></div>';feeSum()}
 function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function addTrade(i){var t=S.t[i],g=function(k){return $(k+i)},m=g("tms"),sh=+g("tsh").value,px=g("tpx").value,date=g("tdt").value,side=document.querySelector('[data-sdi="'+i+'"].on').dataset.sd.split("|")[1],fe=g("tfe").value,
 tc=document.querySelector('[data-sci="'+i+'"].on').dataset.sc.split("|")[1],pc=t.pos.cur||"USD",fx="";
@@ -292,9 +305,9 @@ ro=function(l,v,ty){return pfld(l,'<input type="'+ty+'" disabled value="'+esc(v)
 fe=function(k,l){var ty=p["f"+k+"t"]||"flat";return pfld(l+" commission",'<div class="row" style="gap:8px;flex-wrap:nowrap">'+sg("f"+k+"t",[["flat","Flat $"],["pct","%"]],ty)+'<input type="number" inputmode="decimal" step="any" min="0" style="width:96px" '+a("f"+k+"v")+' value="'+esc(p["f"+k+"v"])+'" aria-label="'+l+' commission '+(ty=="pct"?"percent":"amount")+'"></div>')},
 lp=livePx(t),lq=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()],qc=quoteCur(t),u=p.cur||"USD";
 return'<div class="pbody pp">'+
-'<div class="sec"><h4>Currency, cost method and commissions</h4><div class="row" style="align-items:flex-end">'+pfld("Position currency",sg("cur",[["USD","USD"],["CAD","CAD"]],u))+pfld("Cost method",sg("m",[["acb","Average cost"],["cash","Net cash"]],p.m))+'</div>'+
-'<div class="row" style="align-items:flex-end">'+fe("b","Buy")+fe("s","Sell")+'</div>'+
-'<small>Average cost adds commissions to your cost and sells do not change it. Net cash subtracts sell proceeds from what you paid. A trade with a blank commission uses the rate above. Type a fee on a trade to lock it.</small></div>'+
+'<div class="sec"><h4>Currency and cost method</h4><div class="row" style="align-items:flex-end">'+pfld("Position currency",sg("cur",[["USD","USD"],["CAD","CAD"]],u))+pfld("Cost method",sg("m",[["acb","Average cost"],["cash","Net cash"]],p.m))+'</div>'+
+
+'<small>Average cost adds commissions to your cost and sells do not change it. Net cash subtracts sell proceeds from what you paid. Commissions come from the global rates in the Portfolio section at the top of the page, in CAD, and are converted for USD trades. Type a fee on a trade to lock it.</small></div>'+
 '<div class="sec"><h4>Current price</h4><div class="row" style="align-items:flex-end">'+pfld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" style="width:140px" '+a("px")+' value="'+esc(p.px)+'" placeholder="'+(lp!=null?"live "+fmtn(lp):"live price")+'">')+(+p.px>0?'<button class="g" data-pxlive="'+i+'">Use live price</button>':'')+'</div><small>Leave blank to use the live price from your last run'+(lp!=null&&lq&&qc!=u?'. The live quote is '+(+lq.price).toFixed(2)+' '+qc+', converted at '+fxNow()+'.':lp==null&&lq&&qc!=u?'. The live quote is in '+qc+', so set the portfolio exchange rate at the top of the page to convert it.':'.')+'</small></div>'+
 '<div class="sec"><h4>Add a trade</h4><div class="row" style="align-items:flex-end">'+pfld("Date",'<input type="date" id="tdt'+i+'" value="'+today()+'" style="width:160px">')+pfld("Buy or sell",seg('data-sd="'+i+'|%v" data-sdi="'+i+'"',[["buy","Buy"],["sell","Sell"]],"buy"))+pfld("Paid in",seg('data-sc="'+i+'|%v" data-sci="'+i+'"',[["USD","USD"],["CAD","CAD"]],u))+
 pfld("Shares",'<input type="number" inputmode="decimal" step="any" min="0" id="tsh'+i+'" style="width:110px">')+pfld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" id="tpx'+i+'" style="width:110px">')+pfld("Commission",'<input type="number" inputmode="decimal" step="any" min="0" id="tfe'+i+'" placeholder="auto" style="width:110px">')+'<button data-addt="'+i+'">+ Add trade</button></div><small>Pick the currency the order was placed in and type its price in that currency. The page converts it to your position currency using the USD to CAD rate at the top of the page.</small><small id="tms'+i+'" role="status"></small></div>'+
@@ -316,7 +329,7 @@ posHtml(t,i)+(t.ls.map(function(x,l){return lineHtml(i,x,l)}).join("")||'<p clas
 '<div class="row" style="margin:8px 0"><select id="ty'+i+'">'+TYPEOPTS.map(function(o){return'<option value="'+o[0]+'">'+esc(o[1])+'</option>'}).join("")+'</select><button data-add="'+i+'">+ Add alert</button></div>'+cb+cp+'</div></details>'}
 function render(){$("iv").value=S.iv;
 $("from").innerHTML='<option value="s">Copy settings from: starter set</option><option value="b">Copy settings from: nothing</option>'+S.t.map(function(t,i){return'<option value="'+i+'">Copy settings from: '+esc(t.sym)+'</option>'}).join("");
-$("cards").innerHTML=S.t.length?S.t.map(card).join(""):'<div class="card mu">No stocks yet. Add one above.</div>';tilesUI();gen()}
+$("cards").innerHTML=S.t.length?S.t.map(card).join(""):'<div class="card mu">No stocks yet. Add one above.</div>';feesUI();tilesUI();gen()}
 
 /* ---------- yaml ---------- */
 function nv(v,d){return v===""||isNaN(+v)?d:+v}
@@ -347,6 +360,9 @@ if(d.mv){e.preventDefault();var q=d.mv.split(","),i0=+q[0],j0=i0+ +q[1];if(j0>=0
 else if(d.del!==undefined){e.preventDefault();S.t.splice(+d.del,1);render()}
 else if(d.dl){var a=d.dl.split(",");S.t[+a[0]].ls.splice(+a[1],1);render()}
 else if(d.add!==undefined){S.t[+d.add].ls.push(newLine($("ty"+d.add).value));render()}
+else if(d.fs){var q6=d.fs.split("|"),x6=S.fees.filter(function(f){return f.id==q6[0]})[0];if(x6){x6[q6[1]]=q6[2];feesUI();gen(true)}}
+else if(d.fdel){S.fees=S.fees.filter(function(f){return f.id!=d.fdel});feesUI();gen(true)}
+else if(d.fadd){var L9=S.fees.slice().sort(function(a,b){return(a.from||"")<(b.from||"")?-1:1}),l9=L9[L9.length-1]||{};S.fees.push({id:uid(),from:today(),bt:l9.bt||"flat",bv:l9.bv||"",st:l9.st||"flat",sv:l9.sv||""});feesUI();gen(true)}
 else if(d.ptog){var q5=d.ptog.split("|"),tg5=S.t[+q5[0]].pos;tg5.po=q5[1]=="focus"?true:!tg5.po;render();if(q5[1]=="focus"){var f5=$("tsh"+q5[0]);if(f5)f5.focus()}}
 else if(d.dsp){S.disp=d.dsp;gen()}
 else if(d.sg){var q3=d.sg.split("|");S.t[+q3[0]].pos[q3[1]]=q3[2];render()}
@@ -422,7 +438,8 @@ var TILES=[["day","Day range",1,"Price and trading"],["wk52","52-week range",1,"
 ["beta","Beta (market sensitivity)",1,"Risk and sentiment"],["short","Short interest",0,"Risk and sentiment"],
 ["rating","Analyst rating",1,"Analysts"],["target","Analyst price target",1,"Analysts"],
 ["sma50","50-day average",1,"Technicals"],["sma200","200-day average",1,"Technicals"],["rsi","RSI(14)",1,"Technicals"]];
-function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.fx=S.fx||"";S.t.forEach(function(t){t.ls.forEach(function(l){if(CT[l.type])CT[l.type][3].forEach(function(q){if(l.f[q[0]]===undefined)l.f[q[0]]=q[2]})})});S.t.forEach(function(t){t.pos=Object.assign(PD(),t.pos||{})})}
+function fixS(){var d={};TILES.forEach(function(t){d[t[0]]=!!t[2]});S.tiles=Object.assign(d,S.tiles||{});S.disp=S.disp||"CAD";S.fx=S.fx||"";
+if(!S.fees||!S.fees.length){var lg=null;S.t.forEach(function(t){var p=t.pos||{};if(!lg&&(+p.fbv||+p.fsv))lg=p});S.fees=[{id:uid(),from:"",bt:lg?lg.fbt||"flat":"flat",bv:lg?lg.fbv:"",st:lg?lg.fst||"flat":"flat",sv:lg?lg.fsv:""}]}S.t.forEach(function(t){t.ls.forEach(function(l){if(CT[l.type])CT[l.type][3].forEach(function(q){if(l.f[q[0]]===undefined)l.f[q[0]]=q[2]})})});S.t.forEach(function(t){t.pos=Object.assign(PD(),t.pos||{})})}
 function tilesUI(){var g="",o="";TILES.forEach(function(t){if(t[3]!=g){if(g)o+='</div>';g=t[3];o+='<div class="tg">'+g+'</div><div class="tgrid">'}o+='<label class="row"><input type="checkbox" data-tile="'+t[0]+'"'+(S.tiles[t[0]]?' checked':'')+'> '+esc(t[1])+'</label>'});
 $("tiles").innerHTML=o+'</div>';tcount()}
 function tcount(){var n=TILES.filter(function(t){return S.tiles[t[0]]}).length;$("tcount").textContent=" · "+n+" of "+TILES.length+" shown"}
@@ -529,6 +546,8 @@ var w=S.t.length-pau;
 el.innerHTML='<div class="row" style="gap:6px"><span class="chip c-wait">'+w+' watching</span><span class="chip c-wait">'+tot+' active alert'+(tot==1?'':'s')+'</span>'+(pau?'<span class="chip c-wait">'+pau+' paused</span>':'')+(ST?'<span class="chip '+(TR?'c-hit':'c-wait')+'">'+TR+' true right now</span>':'')+'</div>'+html+
 (notes.length?'<div class="callout"><b>Heads up</b><ul class="sm">'+notes.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul></div>':'')}
 $("fxin").oninput=function(){S.fx=$("fxin").value;gen()};
+document.addEventListener("input",function(e){var d=e.target.dataset;if(!d.fe)return;var q=d.fe.split("|"),x=S.fees.filter(function(f){return f.id==q[0]})[0];if(x){x[q[1]]=e.target.value;feeSum();gen(true)}});
+document.addEventListener("change",function(e){var d=e.target.dataset;if(d.fe&&d.fe.split("|")[1]=="from")feesUI()});
 $("fxlive").onclick=function(){S.fx="";gen()};
 load();fixS();collapse();["a","b"].forEach(function(k){var el=document.querySelector('[data-big="'+k+'"]');if(el&&S.bigc&&S.bigc[k])el.open=false});gload();fill();render();if(G.repo&&G.token)pull().then(pullStatus);
 </script></body></html>
