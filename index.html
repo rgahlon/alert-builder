@@ -3,7 +3,6 @@
 <meta name="claude:search" content="A stock alert builder and dashboard with position tracking (buys, sells, commissions, average cost in CAD or USD). Add tickers, add one-line alerts (price level, RSI, moving averages, crossovers, MACD, big moves, new highs and lows, Bollinger bands, custom rules), set notification frequency and priority, add buy price with take-profit, stop-loss and trailing stop, and see company facts, current values, past trigger counts and alert history.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stock Alerts"><meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--tx:#1c1c1a;--mu:#6b6b66;--bd:#e2e2dd;--ac:#2563eb;--hd:#ecece8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#201f1e;--tx:#ececE8;--mu:#9a9a93;--bd:#34332f;--ac:#6ea0ff;--hd:#2b2a28;color-scheme:dark}}
@@ -123,22 +122,6 @@ details[open]>summary::before{transform:rotate(45deg)}
 @media (max-width:640px){.pbody .row>.fl{flex:1 1 140px}.pbody .row>.fl input:not([type=checkbox]){width:100%!important}.pg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .bigsec{margin:0 0 16px}.bigsec>summary{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 20px;box-shadow:var(--sh)}.bigsec>summary h2{margin:0;font-size:17px}.bigsec[open]>summary{margin-bottom:16px}.bigbody>.card:last-child{margin-bottom:0}
 .gr .sb,.stt b{white-space:normal!important}.stt{min-width:0;overflow-wrap:anywhere}
-/* ---- type scale: 26 page title / 18 stock names / 17 section titles and tile values / 15 body and buttons / 14 table and callout text / 13 captions / 12 field labels and chips / 11 uppercase labels ---- */
-body{line-height:1.5}
-h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
-h2,.bigsec>summary h2{font-size:17px;font-weight:650;letter-spacing:-.01em}
-h3{font-size:16px;font-weight:650;letter-spacing:-.01em}
-.sh b,details.card>summary>b:first-child{font-size:18px!important;font-weight:650;letter-spacing:-.01em}
-.px{font-size:16px;font-weight:600}
-.stt,.pl,.hi,table.st,.st td,.callout,.pbar{font-size:14px}
-small,.sb,.adnote,#gmsg,.fbar #gmsg{font-size:13px;line-height:1.4}
-.stt b,.pg .stt b{font-size:17px;font-weight:650}
-label,.fl{font-size:12px;font-weight:500}label.row{font-size:inherit;font-weight:inherit}
-.tg,.stt>span.mu,.st thead th,.st th,.sec>h4{font-size:11px!important;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.chip,.tag{font-size:12px;font-weight:600}
-button,.seg button{font-size:15px;font-weight:600}
-textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
-@media (max-width:640px){.row.head .row button{font-size:14px}}
 .pbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0 12px;line-height:1.5}.pbl{min-width:0;flex:1 1 240px}
 .pbody.pp{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:8px 0 12px}.pbar+.pbody.pp{margin-top:-4px}
 .sc .pbody.pp{margin:0}.sc .sh>button{min-height:36px;padding:4px 14px}
@@ -154,7 +137,7 @@ textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
 <select id="from"></select><button id="add">Add stock</button>
 <label class="row mu" style="margin-left:auto">Bar size <select id="iv"><option value="1d">Daily</option><option value="1h">Hourly</option></select></label></div>
 <small>“Copy settings from” clones another stock’s alerts onto the new one.</small></div>
-<div class="card"><details><summary><b>Info boxes shown on each stock</b><span class="mu" id="tcount"></span></summary><p class="mu" style="margin:8px 0 0">Choose which facts appear at the top of every stock in “Your stocks at a glance”.</p><div id="tiles"></div></details></div>
+<div class="card"><details><summary><b>Info boxes shown on each stock</b><span class="mu" id="tcount"></span></summary><p class="mu" style="margin:8px 0 0;font-size:13px">Choose which facts appear at the top of every stock in “Your stocks at a glance”.</p><div id="tiles"></div></details></div>
 <div class="row" style="margin-bottom:8px"><button class="g" id="expall">Expand all</button><button class="g" id="colall">Collapse all</button></div>
 <div id="cards"></div>
 <div class="card"><h2>2. Connect to GitHub</h2>
@@ -264,24 +247,24 @@ return'<div class="ln'+(x.on?'':' off')+'"><div class="row"><input type="checkbo
 (x.n=="repeat"?'<label>Every (min)<input type="number" '+b+'data-c="ev" value="'+esc(x.ev)+'"></label>':''))+
 '<label>Priority'+sel(PRIO,x.p,b+'data-c="p"')+'</label><label style="flex:1;min-width:130px">Note on the alert<input '+b+'data-c="note" value="'+esc(x.note)+'" placeholder="e.g. sell half" style="width:100%"></label></div>'+(x.type=="reminder"?'<small>Sent once a day, at the first check that day. Reminders due on a weekend go out the Friday before.</small>':'')+'</div>'}
 function seg(attr,opts,val){return'<div class="seg" role="group">'+opts.map(function(o){return'<button type="button" class="'+(o[0]==val?'on':'')+'" '+attr.replace("%v",o[0])+'>'+esc(o[1])+'</button>'}).join("")+'</div>'}
-function pfld(l,h){return'<div class="fl"><span>'+l+'</span>'+h+'</div>'}
+function fld(l,h){return'<div class="fl"><span>'+l+'</span>'+h+'</div>'}
 function posPanel(t,i){var p=t.pos,has=!!(p.trades&&p.trades.length),E=eff(t),a=function(k){return'data-i="'+i+'" data-pos="'+k+'"'},
 sg=function(k,o,v){return seg('data-sg="'+i+'|'+k+'|%v"',o,v)},
-nu=function(l,k){return pfld(l,'<input type="number" inputmode="decimal" step="any" '+a(k)+' value="'+esc(p[k])+'">')},
-ro=function(l,v,ty){return pfld(l,'<input type="'+ty+'" disabled value="'+esc(v)+'">')},
-fe=function(k,l){var ty=p["f"+k+"t"]||"flat";return pfld(l+" commission",'<div class="row" style="gap:8px;flex-wrap:nowrap">'+sg("f"+k+"t",[["flat","Flat $"],["pct","%"]],ty)+'<input type="number" inputmode="decimal" step="any" min="0" style="width:96px" '+a("f"+k+"v")+' value="'+esc(p["f"+k+"v"])+'" aria-label="'+l+' commission '+(ty=="pct"?"percent":"amount")+'"></div>')},
+nu=function(l,k){return fld(l,'<input type="number" inputmode="decimal" step="any" '+a(k)+' value="'+esc(p[k])+'">')},
+ro=function(l,v,ty){return fld(l,'<input type="'+ty+'" disabled value="'+esc(v)+'">')},
+fe=function(k,l){var ty=p["f"+k+"t"]||"flat";return fld(l+" commission",'<div class="row" style="gap:8px;flex-wrap:nowrap">'+sg("f"+k+"t",[["flat","Flat $"],["pct","%"]],ty)+'<input type="number" inputmode="decimal" step="any" min="0" style="width:96px" '+a("f"+k+"v")+' value="'+esc(p["f"+k+"v"])+'" aria-label="'+l+' commission '+(ty=="pct"?"percent":"amount")+'"></div>')},
 lv=ST&&ST.symbols&&ST.symbols[t.sym.toUpperCase()],lp=lv&&lv.price!=null?lv.price:null,u=p.cur||"USD";
 return'<div class="pbody pp">'+
-'<div class="sec"><h4>Currency, cost method and commissions</h4><div class="row" style="align-items:flex-end">'+pfld("Currency",sg("cur",[["USD","USD"],["CAD","CAD"]],u))+pfld("Cost method",sg("m",[["acb","Average cost"],["cash","Net cash"]],p.m))+'</div>'+
+'<div class="sec"><h4>Currency, cost method and commissions</h4><div class="row" style="align-items:flex-end">'+fld("Currency",sg("cur",[["USD","USD"],["CAD","CAD"]],u))+fld("Cost method",sg("m",[["acb","Average cost"],["cash","Net cash"]],p.m))+'</div>'+
 '<div class="row" style="align-items:flex-end">'+fe("b","Buy")+fe("s","Sell")+'</div>'+
 '<small>Average cost adds commissions to your cost and sells do not change it. Net cash subtracts sell proceeds from what you paid. A trade with a blank commission uses the rate above. Type a fee on a trade to lock it.</small></div>'+
-'<div class="sec"><h4>Current price</h4><div class="row" style="align-items:flex-end">'+pfld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" style="width:140px" '+a("px")+' value="'+esc(p.px)+'" placeholder="'+(lp!=null?"live "+fmtn(lp):"live price")+'">')+(+p.px>0?'<button class="g" data-pxlive="'+i+'">Use live price</button>':'')+'</div><small>Leave blank to use the live price from your last run.</small></div>'+
-'<div class="sec"><h4>Add a trade</h4><div class="row" style="align-items:flex-end">'+pfld("Date",'<input type="date" id="tdt'+i+'" value="'+today()+'" style="width:160px">')+pfld("Buy or sell",seg('data-sd="'+i+'|%v" data-sdi="'+i+'"',[["buy","Buy"],["sell","Sell"]],"buy"))+
-pfld("Shares",'<input type="number" inputmode="decimal" step="any" min="0" id="tsh'+i+'" style="width:110px">')+pfld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" id="tpx'+i+'" style="width:110px">')+pfld("Commission",'<input type="number" inputmode="decimal" step="any" min="0" id="tfe'+i+'" placeholder="auto" style="width:110px">')+'<button data-addt="'+i+'">+ Add trade</button></div><small id="tms'+i+'" role="status"></small></div>'+
+'<div class="sec"><h4>Current price</h4><div class="row" style="align-items:flex-end">'+fld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" style="width:140px" '+a("px")+' value="'+esc(p.px)+'" placeholder="'+(lp!=null?"live "+fmtn(lp):"live price")+'">')+(+p.px>0?'<button class="g" data-pxlive="'+i+'">Use live price</button>':'')+'</div><small>Leave blank to use the live price from your last run.</small></div>'+
+'<div class="sec"><h4>Add a trade</h4><div class="row" style="align-items:flex-end">'+fld("Date",'<input type="date" id="tdt'+i+'" value="'+today()+'" style="width:160px">')+fld("Buy or sell",seg('data-sd="'+i+'|%v" data-sdi="'+i+'"',[["buy","Buy"],["sell","Sell"]],"buy"))+
+fld("Shares",'<input type="number" inputmode="decimal" step="any" min="0" id="tsh'+i+'" style="width:110px">')+fld("Price ("+u+")",'<input type="number" inputmode="decimal" step="any" min="0" id="tpx'+i+'" style="width:110px">')+fld("Commission",'<input type="number" inputmode="decimal" step="any" min="0" id="tfe'+i+'" placeholder="auto" style="width:110px">')+'<button data-addt="'+i+'">+ Add trade</button></div><small id="tms'+i+'" role="status"></small></div>'+
 '<div class="sec"><h4>Trade history</h4><div data-hist="'+i+'">'+tradeRows(i,p)+'</div></div>'+
 '<div class="sec"><h4>Sell alerts</h4><div class="row" style="align-items:flex-end">'+
-(has?ro("Cost / share",E.e===""?"":E.e,"number")+ro("Shares held",E.sh===""?"":E.sh,"number")+ro("First buy",E.d,"date"):nu("Buy price $","e")+nu("Shares","sh")+pfld("Buy date",'<input type="date" '+a("d")+' value="'+esc(p.d)+'">'))+nu("Take profit %","tp")+nu("Stop loss %","sl")+nu("Trailing stop %","tr")+
-pfld("Notify",sel(NOTIFY,p.pn,a("pn")))+'</div><small>'+(has?'With trades entered, sell alerts use your cost per share ('+(p.m=="cash"?"net cash":"average cost")+') and your first buy date. ':'')+'Leave a % blank to switch it off. Sell alerts always notify on their own at high priority. The trailing stop follows the highest price since your buy date.</small></div></div>'}
+(has?ro("Cost / share",E.e===""?"":E.e,"number")+ro("Shares held",E.sh===""?"":E.sh,"number")+ro("First buy",E.d,"date"):nu("Buy price $","e")+nu("Shares","sh")+fld("Buy date",'<input type="date" '+a("d")+' value="'+esc(p.d)+'">'))+nu("Take profit %","tp")+nu("Stop loss %","sl")+nu("Trailing stop %","tr")+
+fld("Notify",sel(NOTIFY,p.pn,a("pn")))+'</div><small>'+(has?'With trades entered, sell alerts use your cost per share ('+(p.m=="cash"?"net cash":"average cost")+') and your first buy date. ':'')+'Leave a % blank to switch it off. Sell alerts always notify on their own at high priority. The trailing stop follows the highest price since your buy date.</small></div></div>'}
 function posSummary(t){var p=t.pos,c=pcalc(p),px=pxFor(t),u=p.cur||"USD",st=px!=null?pstats(p,c,px):null,al=[];
 if(+p.tp>0)al.push("take profit "+p.tp+"%");if(+p.sl>0)al.push("stop loss "+p.sl+"%");if(+p.tr>0)al.push("trailing stop "+p.tr+"%");
 return'<b>'+n4(c.sh)+' shares</b> · '+u+' · '+(c.m?"net cost ":"avg cost ")+'<b>'+(c.sh?mny(c.avg,u):"–")+'</b>'+(st&&c.sh?'<br>'+sgnS(st.un,u)+(st.unp==null?"":" "+pct(st.unp)):"")+(al.length?'<span class="mu"> · sell alerts: '+al.join(", ")+'</span>':'')}
@@ -290,7 +273,7 @@ function card(t,i){var a='data-i="'+i+'" ';
 var cb='<div class="row" style="margin:10px 0"><span class="mu">Notify me:</span>'+sel([["separate","for each alert on its own"],["all","only when ALL alerts are true together"],["any","when ANY alert is true (one message)"]],t.mode,a+'data-s="mode"')+
 (t.mode!="separate"?'<label>How often'+sel(NOTIFY,t.cn,a+'data-s="cn"')+'</label><label>Priority'+sel(PRIO,t.cp,a+'data-s="cp"')+'</label>':'')+'</div>'+(t.mode!="separate"?'<small>Custom rules, reminders and sell alerts still notify on their own.</small>':'');
 var cp=S.t.length<2?"":'<div class="row" style="margin-top:8px"><select data-cps="'+i+'"><option value="">Copy these alerts to...</option><option value="all">All other stocks</option>'+S.t.map(function(x,j){return j==i?"":'<option value="'+j+'">'+esc(x.sym)+'</option>'}).join("")+'</select><button class="g" data-cp="'+i+'">Copy</button></div>';
-return'<details class="card" data-det="'+i+'"'+(t.open?' open':'')+'><summary><b>'+esc(t.sym)+'</b><span class="mu" id="hd'+i+'"></span><span class="mu" id="n'+i+'"></span>'+
+return'<details class="card" data-det="'+i+'"'+(t.open?' open':'')+'><summary><b style="font-size:17px">'+esc(t.sym)+'</b><span class="mu" id="hd'+i+'"></span><span class="mu" id="n'+i+'"></span>'+
 '<label class="row" style="margin-left:auto"><input type="checkbox" '+a+'data-s="en"'+(t.en?' checked':'')+'> Watching</label><button class="g mv" data-mv="'+i+',-1"'+(i==0?' disabled':'')+'>↑</button><button class="g mv" data-mv="'+i+',1"'+(i==S.t.length-1?' disabled':'')+'>↓</button><button class="g mv" data-del="'+i+'">Remove</button></summary><div style="margin-top:8px">'+
 posHtml(t,i)+(t.ls.map(function(x,l){return lineHtml(i,x,l)}).join("")||'<p class="mu">No alerts yet. Add one below.</p>')+
 '<div class="row" style="margin:8px 0"><select id="ty'+i+'">'+TYPEOPTS.map(function(o){return'<option value="'+o[0]+'">'+esc(o[1])+'</option>'}).join("")+'</select><button data-add="'+i+'">+ Add alert</button></div>'+cb+cp+'</div></details>'}
@@ -392,7 +375,7 @@ function fmtn(x){return x==null?"–":(Math.abs(x)>=1000?x.toFixed(0):Math.abs(x
 function big(n){if(n==null)return"–";var a=Math.abs(n);return a>=1e12?(n/1e12).toFixed(2)+"T":a>=1e9?(n/1e9).toFixed(2)+"B":a>=1e6?(n/1e6).toFixed(2)+"M":a>=1e3?(n/1e3).toFixed(1)+"K":n.toFixed(0)}
 function pct(x){return x==null?"":'<span class="'+(x>=0?"up":"dn")+'">'+(x>=0?"+":"")+x.toFixed(1)+'%</span>'}
 function fd(s){return new Date(s+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
-function stat(l,v,sub){return'<div class="stt"><span class="mu">'+l+'</span><div><b>'+v+'</b></div>'+(sub||"")+'</div>'}
+function stat(l,v,sub){return'<div class="stt"><span class="mu" style="font-size:12px">'+l+'</span><div><b>'+v+'</b></div>'+(sub||"")+'</div>'}
 function bar(p){return'<div class="bar"><i style="left:'+Math.max(0,Math.min(98,p))+'%"></i></div>'}
 function sb(x){return'<span class="sb">'+x+'</span>'}
 var TILES=[["day","Day range",1,"Price and trading"],["wk52","52-week range",1,"Price and trading"],["vol","Volume (vs yesterday and 3 months)",1,"Price and trading"],["perf","Performance (1M, 3M, YTD, 1Y)",1,"Price and trading"],["atr","Typical daily move (ATR)",0,"Price and trading"],
@@ -477,7 +460,7 @@ if(!ST||!e||!ok)return{h:'<tr>'+A+td("Date","–","mu")+Z+td("Gap","updates next
 var r=e.rem;if(!r)return{h:'<tr>'+A+td("Date","no date available","mu")+Z+Z+Z+Z+'</tr>',hit:null};
 var n=r.days,when=n<0?"passed":n==0?"today":"in "+n+" day"+(n==1?"":"s"),st=r.hit?["hit","Due now"]:n<0?["wait","Passed"]:["wait","Waiting"];
 return{h:'<tr>'+A+td("Date","<b>"+fd(r.date)+"</b>")+td("Remind",nd(x.f.days).split(",").map(function(z){return z==="0"?"day of":z+" d before"}).join(", "))+td("Gap",when,"mu")+td("Status",'<span class="chip c-'+st[0]+'">'+st[1]+'</span>')+Z+'</tr>',hit:r.hit}}
-function stockCard(t,sy,s,inf,n){var hd='<div class="sh"><b>'+esc(t.sym)+'</b>'+(inf.name?'<span class="mu">'+esc(inf.name)+'</span>':'')+
+function stockCard(t,sy,s,inf,n){var hd='<div class="sh"><b style="font-size:16px">'+esc(t.sym)+'</b>'+(inf.name?'<span class="mu">'+esc(inf.name)+'</span>':'')+
 (s?'<span class="px">$'+fmtn(s.price)+'</span>'+pct(inf.chg_pct):'')+(inf.sector?'<span class="tag">'+esc(inf.sector)+'</span>':'')+(t.en?'':'<span class="tag">paused</span>')+'<button class="'+(t.pos.po?'g':'')+'" style="margin-left:auto" data-ptog="'+S.t.indexOf(t)+'">'+(t.pos.po?"Hide trades":(t.pos.trades&&t.pos.trades.length)?"Add / edit trades":"+ Add position")+'</button></div>',h="",ah="",rws=[],th=0,kn=0;
 if(s)h+=infoGrid(inf,s.price);var ix=S.t.indexOf(t);h+='<div data-pst="'+ix+'">'+posLine(t,s)+posStats(t,s)+'</div>';if(t.pos.po)h+=posPanel(t,ix);
 function add(o){rws.push(o.h);if(o.hit!==null){kn++;if(o.hit)th++}}
