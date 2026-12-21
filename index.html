@@ -95,17 +95,25 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 small.mu{font-size:12.5px;display:block;margin-top:8px}
 @media (max-width:400px){.dets{gap:8px}}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu);font-weight:500;min-width:0}.fld.w2{grid-column:1/-1}
+.hd2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.hd2 h3{margin:0}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mu);min-height:32px}.sw i{width:38px;height:22px;border-radius:99px;background:var(--ln);position:relative;flex:none;transition:background .15s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.sw.on{color:var(--ink)}.sw.on i{background:var(--ac)}.sw.on i:after{transform:translateX(16px)}
+.pvb{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:4px}.pvb b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}.pvb small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.frm input,.frm select{background-color:var(--bg)}.frm .seg{background:var(--bg)}
+select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+.cpw{margin-top:12px;border-top:1px solid var(--ln);padding-top:4px}.cpt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:14px;text-align:left}.cpt .mu{font-weight:500;font-size:13px;white-space:nowrap}
+.chv{display:inline-block;width:7px;height:7px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg) translate(-2px,-2px);margin-left:6px}.chv.up{transform:rotate(-135deg) translate(-1px,-1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 6px}.chips .chip{border:1px solid var(--ln);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;min-height:36px;color:var(--ink)}.chips .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;text-align:left;line-height:44px}input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}input[type=date]::-webkit-datetime-edit{padding:0}
 .seg.full{display:flex;width:100%}.seg.full button{flex:1;min-height:40px}
 textarea{width:100%;border:1px solid var(--ln);background:var(--inset);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink);min-height:44px}
 .frm{background:var(--inset);border-radius:16px;padding:14px;margin:12px 0}.frm h3{font-size:15px;margin:0 0 4px}
-.frm .fld{margin-top:12px}.frm .seg{background:var(--card)}
+.frm .fld{margin-top:12px}.frm .fg .fld{margin-top:0}.frm .seg{background:var(--card)}
 .frm .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.frm .btns .btn{flex:1;min-width:110px}
 .frm .msg{font-size:13px;margin-top:10px;color:var(--mu)}.frm .msg.err{color:var(--dn)}
 .hdr2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.hdr2 .acts{display:flex;gap:8px}
 .btn.sm2.g{min-height:40px}
 .trb{width:100%;text-align:left;background:none;border-radius:0}.trb:active{opacity:.7}
-.trb>div:first-child{min-width:0}.al>.row.g8{flex:none;min-width:auto}.n.rr{white-space:nowrap}.rail{margin-top:10px}.rail .trb{position:relative;padding-left:24px}.rail .trb:before{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--ln)}.rail .trb:first-of-type:before{top:50%}.rail .trb:last-of-type:before{bottom:50%}.rail .trb:only-of-type:before{display:none}.rail .trb:after{content:"";position:absolute;left:0;top:50%;margin-top:-6px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--mu)}.rail .trb:last-of-type:after{background:var(--ac);border-color:var(--ac)}.trb .chev2{color:var(--mu);font-size:18px}
+.trb>div:first-child{min-width:0}.al>.row.g8{flex:none;min-width:auto}.n.rr{white-space:nowrap}.rail{margin-top:10px}.rail .trb{position:relative;padding-left:20px;gap:6px}.rail .trb .row.g8{gap:2px}.rail .trb b{font-size:14.5px}.rail .trb:before{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--ln)}.rail .trb:first-of-type:before{top:50%}.rail .trb:last-of-type:before{bottom:50%}.rail .trb:only-of-type:before{display:none}.rail .trb:after{content:"";position:absolute;left:0;top:50%;margin-top:-6px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--mu)}.rail .trb:last-of-type:after{background:var(--ac);border-color:var(--ac)}.trb .chev2{color:var(--mu);font-size:18px}
 .fbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;white-space:nowrap;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:16;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
 .fbar[hidden]{display:none}body.lock .fbar{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .fbar span{overflow:hidden;text-overflow:ellipsis}.fbar button{white-space:nowrap;min-height:40px;border-radius:999px;padding:0 14px;font-weight:700;font-size:13.5px}.fbar .fb1{background:var(--bg);color:var(--ink)}.fbar .fb2{color:var(--bg);opacity:.85}.fbar button[disabled]{opacity:.5}
@@ -544,22 +552,31 @@ document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.d
 var AE=null;
 function aeTypes(){return CAT.filter(function(c){return c[0]!="custom"}).map(function(c){return[c[0],c[1]]})}
 function aeDef(type){var f={};CT[type][3].forEach(function(q){f[q[0]]=q[2]});return f}
+function aeOps(q){return q[4].map(function(o){return[o[0],o[1]=="it crosses"?"crosses":o[1]=="it is"?"is":o[1]]})}
+function aePills(scope,key,ops,val){return'<div class="seg full" role="group">'+ops.map(function(o){return'<button type="button" class="'+(o[0]==val?"on":"")+'" data-ae="pill|'+scope+'|'+key+'|'+o[0]+'">'+esc(o[1])+'</button>'}).join("")+'</div>'}
+function aeShort(ops){return ops.length<=4&&ops.every(function(o){return o[1].length<=10})&&ops.reduce(function(a,o){return a+o[1].length},0)<=24}
 function aeFld(q,f){var k=q[0],v=f[k],a='data-af="f|'+k+'"';
- if(q[1]=="sel"){var op=q[4].map(function(o){return[o[0],o[1]=="it crosses"?"crosses":o[1]=="it is"?"is":o[1]]});return FL(q[3],sel(op,v,a),op.some(function(o){return o[1].length>8})?"w2":"")}
+ if(q[1]=="sel"){var op=aeOps(q);return aeShort(op)?FL(q[3],aePills("f",k,op,v),"w2"):FL(q[3],sel(op,v,a),"w2")}
  if(q[1]=="date")return FL(q[3],IN(a,v,"date"),"w2");
  if(q[1]=="line")return FL(q[3],IN(a,v,"text",'inputmode="numeric" placeholder="3,1,0"'),"w2");
  return FL(q[3],IN(a,v,"number"))}
+function aeLbl(L,v){var x=L.filter(function(o){return o[0]==v})[0];return x?x[1]:""}
 function aePrev(f){try{return phr({type:f.type,f:f.f})}catch(e){return""}}
+function aeSub(f){return f.type=="reminder"?"Sent once a day at the first check · "+aeLbl(PRIO,f.p).toLowerCase()+" priority":aeLbl(NOTIFY,f.n)+(f.n=="repeat"&&+f.ev>0?" ("+f.ev+" min)":"")+" · "+aeLbl(PRIO,f.p).toLowerCase()+" priority"}
+function aeOthers(){return S.t.filter(function(x){return x.sym.toUpperCase()!=AE.sym}).map(function(x){return x.sym.toUpperCase()})}
+function aeCopy(f){var L=aeOthers(),n=L.filter(function(s){return f.cp[s]}).length;if(!L.length)return"";
+ return'<div class="cpw"><button type="button" class="cpt" data-ae="cpt"><span>Copy to other stocks</span><span class="mu">'+(n?n+" selected":"None")+' <i class="chv'+(f.cpo?" up":"")+'"></i></span></button>'+
+ (f.cpo?'<div class="chips"><button type="button" class="chip" data-ae="cpall|1">All</button><button type="button" class="chip" data-ae="cpall|0">None</button>'+L.map(function(s){return'<button type="button" class="chip'+(f.cp[s]?" on":"")+'" data-ae="cp|'+esc(s)+'">'+esc(strip(s))+'</button>'}).join("")+'</div>':"")+'</div>'}
 function aeForm(t,f){var ed=!!f.id,rm=f.type=="reminder",q=CT[f.type][3].filter(function(x){return x[1]!="text"&&!(rm&&x[0]=="date"&&f.f.event!="date")});
- var o='<div class="frm"><h3>'+(ed?"Edit alert":"Add an alert")+'</h3><div class="fg">'+FL("Type",sel(aeTypes(),f.type,'data-af="type"'),"w2")+q.map(function(x){return aeFld(x,f.f)}).join("")+
- (rm?FL("Priority",sel(PRIO,f.p,'data-af="p"'),"w2"):FL("Notify",sel(NOTIFY,f.n,'data-af="n"'),"w2")+FL("Priority",sel(PRIO,f.p,'data-af="p"'),"w2")+(f.n=="repeat"?FL("Every (minutes)",IN('data-af="ev"',f.ev,"number"),"w2"):""))+
- FL("Note",IN('data-af="note"',f.note,"text",'placeholder="e.g. sell half"'),"w2")+
- (ed?'<div class="fld w2"><span>Status</span><div class="seg full" role="group"><button type="button" class="'+(f.on?"on":"")+'" data-ae="set|on|1">On</button><button type="button" class="'+(f.on?"":"on")+'" data-ae="set|on|0">Paused</button></div></div>':"")+'</div>'+
- '<div class="msg'+(f.msg?" err":"")+'" id="aemsg">'+(f.msg?esc(f.msg):aePrev(f))+'</div>'+
- '<div class="btns"><button class="btn" data-ae="save">'+(ed?"Save changes":"Add alert")+'</button><button class="btn g" data-ae="cancel">Cancel</button>'+(ed?'<button class="btn g" data-ae="del" style="color:var(--dn)">'+(f.cf?"Tap again to delete":"Delete")+'</button>':"")+'</div></div>';return o}
+ var o='<div class="frm"><div class="hd2"><h3>'+(ed?"Edit alert":"Add an alert")+'</h3><button type="button" class="sw'+(f.on?" on":"")+'" data-ae="set|on|'+(f.on?0:1)+'" role="switch" aria-checked="'+(f.on?"true":"false")+'"><span>'+(f.on?"On":"Paused")+'</span><i></i></button></div>'+
+ '<div class="pvb" id="aepv"><b>'+(aePrev(f)||"&nbsp;")+'</b><small>'+esc(aeSub(f))+'</small></div><div class="fg">'+FL("Type",sel(aeTypes(),f.type,'data-af="type"'),"w2")+q.map(function(x){return aeFld(x,f.f)}).join("")+
+ (rm?"":FL("Notify",sel(NOTIFY,f.n,'data-af="n"'),"w2")+(f.n=="repeat"?FL("Every (minutes)",IN('data-af="ev"',f.ev,"number"),"w2"):""))+
+ FL("Priority",aePills("top","p",PRIO,f.p),"w2")+FL("Note",IN('data-af="note"',f.note,"text",'placeholder="e.g. sell half"'),"w2")+'</div>'+aeCopy(f)+
+ '<div class="msg'+(f.msg?" err":"")+'" id="aemsg">'+(f.msg?esc(f.msg):"")+'</div>'+
+ '<div class="btns"><button class="btn" data-ae="save">'+(ed?"Save changes":"Add alert")+'</button><button class="btn g" data-ae="cancel">Cancel</button></div>'+(ed?'<div class="btns"><button class="btn g" data-ae="del" style="color:var(--dn)">'+(f.cf?"Tap again to delete":"Delete")+'</button></div>':"")+'</div>';return o}
 function aeOpen(id){var t=tOf(SEL);TE=null;
- if(id){var x=t.ls.filter(function(l){return l.id==id})[0];if(!x||x.type=="custom"){AE=null;return}AE={sym:SEL,id:id,type:x.type,f:Object.assign({},x.f),n:x.n||"rearm",ev:String(x.ev||60),p:x.p||"default",note:x.note||"",on:!!x.on,msg:"",cf:0}}
- else AE={sym:SEL,id:"",type:"price",f:aeDef("price"),n:"rearm",ev:"60",p:"default",note:"",on:true,msg:"",cf:0};
+ if(id){var x=t.ls.filter(function(l){return l.id==id})[0];if(!x||x.type=="custom"){AE=null;return}AE={sym:SEL,id:id,type:x.type,f:Object.assign({},x.f),n:x.n||"rearm",ev:String(x.ev||60),p:x.p||"default",note:x.note||"",on:!!x.on,msg:"",cf:0,cp:{},cpo:false}}
+ else AE={sym:SEL,id:"",type:"price",f:aeDef("price"),n:"rearm",ev:"60",p:"default",note:"",on:true,msg:"",cf:0,cp:{},cpo:false};
  openStock(SEL);var el=document.querySelector("#sheet .frm");if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"})}
 function aeErr(m){AE.msg=m;openStock(SEL)}
 function aeSave(){var t=tOf(AE.sym),c=CT[AE.type],f={},bad="";
@@ -572,15 +589,20 @@ function aeSave(){var t=tOf(AE.sym),c=CT[AE.type],f={},bad="";
  if(bad)return aeErr(bad);
  var nl={id:AE.id||uid(),type:AE.type,on:AE.on,f:f,n:AE.n,ev:+AE.ev>0?+AE.ev:60,p:AE.p,note:AE.note.trim()};
  if(AE.id){var i=t.ls.map(function(l){return l.id}).indexOf(AE.id);t.ls[i]=nl}else t.ls.push(nl);
- AE=null;render();pillUI()}
+ var added=0,skipped=0,key=function(l){return l.type+"|"+JSON.stringify(l.f)};
+ Object.keys(AE.cp).filter(function(s){return AE.cp[s]}).forEach(function(s){var o=tOf(s);if(!o)return;if(o.ls.some(function(l){return key(l)==key(nl)})){skipped++;return}
+  o.ls.push({id:uid(),type:nl.type,on:nl.on,f:Object.assign({},nl.f),n:nl.n,ev:nl.ev,p:nl.p,note:nl.note});added++});
+ AE=null;render();pillUI();if(added||skipped)toast((added?"Also added to "+added+" stock"+(added==1?"":"s")+".":"")+(skipped?(added?" ":"")+skipped+" already had it.":""))}
 function aeDel(){var t=tOf(AE.sym);if(!AE.cf){AE.cf=1;openStock(SEL);return}t.ls=t.ls.filter(function(l){return l.id!=AE.id});AE=null;render();pillUI()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-ae]");if(!b)return;var q=b.dataset.ae.split("|"),k=q[0];
- if(k=="new")aeOpen("");else if(k=="edit")aeOpen(q[1]);else if(k=="cancel"){AE=null;openStock(SEL)}else if(k=="save")aeSave();else if(k=="del")aeDel();else if(k=="set"){AE.on=q[2]=="1";openStock(SEL)}});
+ if(k=="new")aeOpen("");else if(k=="edit")aeOpen(q[1]);else if(k=="cancel"){AE=null;openStock(SEL)}else if(k=="save")aeSave();else if(k=="del")aeDel();else if(k=="set"){AE.on=q[2]=="1";openStock(SEL)}
+ else if(k=="pill"){if(q[1]=="f")AE.f[q[2]]=q[3];else AE[q[2]]=q[3];AE.msg="";openStock(SEL)}
+ else if(k=="cpt"){AE.cpo=!AE.cpo;openStock(SEL)}else if(k=="cp"){AE.cp[q[1]]=!AE.cp[q[1]];openStock(SEL)}else if(k=="cpall"){aeOthers().forEach(function(s){AE.cp[s]=q[1]=="1"});openStock(SEL)}});
 function aeChange(e){var el=e.target,a=el.dataset&&el.dataset.af;if(!a||!AE)return;var q=a.split("|"),v=el.value,re=false;
  if(q[0]=="type"){if(e.type!="change")return;AE.type=v;AE.f=aeDef(v);re=true}
  else if(q[0]=="f"){AE.f[q[1]]=v;if(q[1]=="event"&&e.type=="change")re=true}
  else{AE[q[0]]=v;if(q[0]=="n"&&e.type=="change")re=true}
- AE.msg="";if(re){openStock(SEL);return}var m=$("aemsg");if(m){m.classList.remove("err");m.innerHTML=aePrev(AE)}}
+ AE.msg="";if(re){openStock(SEL);return}var m=$("aemsg");if(m){m.classList.remove("err");m.textContent=""}var pv=$("aepv");if(pv)pv.innerHTML="<b>"+(aePrev(AE)||"&nbsp;")+"</b><small>"+esc(aeSub(AE))+"</small>"}
 document.addEventListener("input",aeChange);document.addEventListener("change",aeChange);
 window.addEventListener("beforeunload",function(e){if(isDirty()){e.preventDefault();e.returnValue=""}});
 
