@@ -34,6 +34,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 a{color:inherit}
 .app{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 130px max(16px,env(safe-area-inset-left))}
 @media (min-width:900px){.app{max-width:760px}}
+@media (min-width:1000px){.app{max-width:1280px}.app #view.nw{max-width:560px;margin:0 auto}.sheet{overflow-x:hidden}.sheet #sin{max-width:1280px}
+.dcols,.acols,.scols{display:grid;gap:0 28px;align-items:start}.dcols{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.acols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 24px}.scols{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+.dcols>div,.acols>div,.scols>div{min-width:0}.acols>div,.scols>div{display:flex;flex-direction:column;gap:14px}.scols .dets{margin:0}.scols .card,.acols .card{margin:0}
+#view.icols{columns:2;column-gap:24px}#view.icols>.card{break-inside:avoid;display:inline-block;width:100%;margin-bottom:24px}#view.icols>:not(.card){column-span:all}
+#view.wcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}#view.wcols>.wl{margin:0}#view.wcols>:not(.wl){grid-column:1/-1}
+.sheet .in .sgl{left:50%;right:auto;width:100vw;transform:translateX(-50%);height:760px}.sheet .in .sglw{left:8%;width:84%;top:-120px;height:560px}.sheet .in .sem{right:14%;width:360px;height:360px}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);margin-bottom:14px}
 .top h1{font-size:15px;font-weight:600;margin:0;color:var(--mu)}
 .top .tr2{display:flex;align-items:center;gap:8px}
@@ -476,6 +482,13 @@ function viewPortfolio(){var H=iHold();if(acf()&&!H.length&&S.t.length)return'<d
  return layP(H,SR,HERO,TLS,HOLD)}
 function acTag(x){if(!multiA()||acf())return"";var h=acctsHeld(x.t);return h.length>=2?'<span class="actag">'+esc(h.join(" · "))+'</span>':""}
 function tile(k,v,s){return'<div class="tl"><div class="k">'+k+'</div><div class="n">'+v+'</div><div class="s">'+(s||"&nbsp;")+'</div></div>'}
+/* ---------- desktop layouts ---------- */
+function dsk(){return window.matchMedia&&matchMedia("(min-width:1000px)").matches}
+function dgrp(par,cls,test,first){var k=[].slice.call(par.children).filter(function(e){return e.nodeType==1&&!e.classList.contains("sgl")&&!e.classList.contains("row")&&e.className.indexOf("lysec")<0&&e.className.indexOf("lytg")<0&&e.className.indexOf("lyhint")<0});var L=document.createElement("div"),R=document.createElement("div"),G=document.createElement("div");G.className=cls;k.forEach(function(e){(test(e)?L:R).appendChild(e)});G.appendChild(L);G.appendChild(R);par.appendChild(G);return G}
+function deskP(v){if(!dsk()||UNL=="p")return;var k=[].slice.call(v.children),i=k.findIndex(function(e){return e.tagName=="H2"});if(i<0)return;var L=document.createElement("div"),R=document.createElement("div"),G=document.createElement("div");G.className="dcols";k.forEach(function(e,j){(j<i?L:R).appendChild(e)});G.appendChild(L);G.appendChild(R);v.appendChild(G)}
+function deskA(v){if(!dsk()||UNL=="a")return;var cs=[].slice.call(v.children).filter(function(e){return e.classList.contains("card")});if(cs.length<2)return;var G=document.createElement("div"),L=document.createElement("div"),R=document.createElement("div");G.className="acols";cs.forEach(function(e){((e.textContent||"").trim().indexOf("All alerts")==0?L:R).appendChild(e)});if(!L.children.length){var f=R.children[R.children.length-1];L.appendChild(f)}G.appendChild(L);G.appendChild(R);v.appendChild(G)}
+function deskS(){var s=$("sin");if(!s||!dsk()||UNL=="s")return;dgrp(s,"scols",function(e){return e.classList.contains("chc")||(e.classList.contains("card")&&((e.querySelector("h2,h3")||{}).textContent||"").trim().indexOf("Trades")==0)})}
+if(window.matchMedia)matchMedia("(min-width:1000px)").addEventListener("change",function(){if(LOADED)render()});
 /* ---------- collapsible settings cards ---------- */
 var OPS={};
 function cdet(h,id){var m=h.match(/^<div class="card"([^>]*)><h2>(.*?)<\/h2>/);if(!m)return h;return'<details class="card cdet" data-cd="'+id+'"'+(OPS[id]?' open':'')+m[1]+'><summary><h2>'+m[2]+'</h2></summary><div class="cbody">'+h.slice(m[0].length,-6)+'</div></details>'}
@@ -572,10 +585,10 @@ function connectCard(){return'<div class="card"><h2>Connect to your alerts repo<
 function render(){var t=TAB,v=$("view"),sub={p:"Portfolio",i:"Insights",w:"Watchlist",a:"Alerts"};$("ttl").textContent=sub[t];lockUI();$("cur").style.visibility=t=="p"||t=="i"?"":"hidden";
  Array.prototype.forEach.call($("tab").children,function(b){b.classList.toggle("on",b.dataset.t==t)});Array.prototype.forEach.call($("cur").children,function(b){b.classList.toggle("on",b.dataset.c==iD())});
  var banner=LOADERR&&LOADED?'<div class="note">'+esc(LOADERR)+'</div>':"";if(LOADED&&(t=="p"||t=="i"))banner=acctBar()+banner;
- if(!ready()||(!LOADED&&!BUSY)){v.innerHTML=(LOADERR?'<div class="note">'+esc(LOADERR)+'</div>':"")+connectCard();return}
- if(!LOADED){v.innerHTML='<div class="card"><h2>Loading your portfolio...</h2><p class="mu">Reading your saved settings and the last run from GitHub.</p></div>';return}
- var SRx=null;if(t=="p"){var r=viewPortfolio();if(typeof r=="string")v.innerHTML=banner+r;else{v.innerHTML=banner+r.h;wireChart(r.SR)}}
- else if(t=="i"){v.innerHTML=banner+viewInsights();wireInsights()}else if(t=="w")v.innerHTML=banner+viewWatch();else v.innerHTML=banner+viewAlerts();
+ if(!ready()||(!LOADED&&!BUSY)){v.classList.remove("icols","wcols");v.classList.add("nw");v.innerHTML=(LOADERR?'<div class="note">'+esc(LOADERR)+'</div>':"")+connectCard();return}
+ if(!LOADED){v.classList.remove("icols","wcols");v.classList.add("nw");v.innerHTML='<div class="card"><h2>Loading your portfolio...</h2><p class="mu">Reading your saved settings and the last run from GitHub.</p></div>';return}
+ v.classList.remove("nw","icols","wcols");var SRx=null;if(t=="p"){var r=viewPortfolio();if(typeof r=="string")v.innerHTML=banner+r;else{v.innerHTML=banner+r.h;deskP(v);wireChart(r.SR)}}
+ else if(t=="i"){v.classList.toggle("icols",dsk()&&UNL!="i");v.innerHTML=banner+viewInsights();wireInsights()}else if(t=="w"){v.classList.toggle("wcols",dsk());v.innerHTML=banner+viewWatch()}else{v.innerHTML=banner+viewAlerts();deskA(v)}
  if(SEL&&!$("sheet").hidden)openStock(SEL);pillUI();lockUI()}
 document.addEventListener("click",function(e){var b=e.target.closest("button,a");if(!b)return;var d=b.dataset;if(feeAct(e))return;if(d.lock){toggleLock();return}if(d.acf!==undefined){ACF=d.acf===""?null:accts()[+d.acf]||null;ls("pmB-acf",ACF);render();return}if(d.acc){acctAct(d.acc);return}if(d.mv!==undefined){mvItem(d.mv);return}
  if(d.t){UNL=null;TAB=d.t;closeStock();render();window.scrollTo(0,0)}else if(d.c){S.disp=d.c;ls(DPK,d.c);render()}else if(d.rg){RNG=d.rg;render()}else if(d.stock){UNL=null;openStock(d.stock)}else if(d.close)closeStock();
@@ -664,7 +677,7 @@ function openStock(sym){var U=String(sym).toUpperCase(),t=tOf(U);if(!t){closeSto
  var AF=AE&&AE.sym==U?AE:null,al=t.ls.map(function(x){if(!x.on)return{id:x.id,label:phr(x),chip:'<span class="ich">Paused</span>',sub:"",off:1};var a=aStat(t,s,x);return{id:x.id,label:phr(x),chip:a.chip,sub:a.sub,hit:a.state=="hit"}}),np=posAl(t,s).map(function(x){return x}),nOn=t.ls.filter(function(x){return x.on}).length+np.length;
  var ALC='<div class="card"><div class="row"><h2 class="m0">Alerts</h2><span class="mu sm">'+nOn+' on</span></div>'+((al.length||np.length)?al.map(function(a){if(AF&&AF.id==a.id)return aeForm(t,AF);return'<button class="al trb'+(a.hit?" hit":"")+(a.off?" bad":"")+'" data-ae="edit|'+a.id+'"><div><b>'+a.label+'</b>'+(a.sub?'<div class="mu sm">'+a.sub+'</div>':"")+'</div><div class="row g8">'+a.chip+'<span class="chev2">\u203a</span></div></button>'}).join("")+np.map(function(a){return'<div class="al'+(a.hit?" hit":"")+'"><div><b>'+a.label+'</b>'+(a.sub?'<div class="mu sm">'+a.sub+'</div>':"")+'</div>'+a.chip+'</div>'}).join(""):(AF&&!AF.id?"":'<p class="mu">No alerts for this stock yet.</p>'))+(AF&&!AF.id?aeForm(t,AF):'<button class="btn g wide" data-ae="new">+ Alert</button>')+'</div>';
  o+=layS(CHC,DETS,POS,acctCard(t),ALC,tradesCard(t));
- $("sin").innerHTML=o;sh.hidden=false;sh.scrollTop=sc;document.body.classList.add("lock");chInit(t,s);lgFx(U)}
+ $("sin").innerHTML=o;sh.hidden=false;sh.scrollTop=sc;document.body.classList.add("lock");deskS();chInit(t,s);lgFx(U)}
 /* ----- price chart ----- */
 var CH={r:"1Y",on:{trades:1,avg:1,alert:1,s20:0,s50:0,s100:0,s200:0,vol:1,rsi:1},open:false,hv:null},CHD=null,CHK="pmB-ch";
 try{var _q=JSON.parse(ls(CHK)||"null");if(_q){if(_q.r)CH.r=_q.r;if(_q.on)Object.assign(CH.on,_q.on)}}catch(e){}
