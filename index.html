@@ -57,11 +57,12 @@ h2{font-size:17px;font-weight:700;margin:0 0 10px;display:flex;justify-content:s
 .note{background:var(--card);border:1px dashed var(--ln);border-radius:16px;padding:14px;color:var(--mu);margin:14px 0}
 .list{background:var(--card);border-radius:20px;overflow:hidden}
 .hrw{display:grid;grid-template-columns:44px minmax(0,1fr) 60px auto;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--ln);width:100%;text-align:left;min-height:68px}.list .hrw:first-child{border-top:0}
-.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:11px;color:#fff;letter-spacing:-.02em}
+.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:11px;color:#fff;letter-spacing:-.02em;overflow:hidden}
+.ic.lg{background:#fff!important;padding:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.ic.lg img{width:100%;height:100%;object-fit:contain;display:block}
 .hrw .s{font-weight:700}.hrw .n{font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrw .mid{min-width:0}.hrw .p{text-align:right}.hrw .p b{display:block;font-weight:700}.hrw .p span{font-size:12.5px;font-weight:600}
 @media (max-width:360px){.hrw{grid-template-columns:40px minmax(0,1fr) auto}.hrw .sp{display:none}}
 .tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));background:var(--bar);border-radius:26px;display:flex;justify-content:space-around;padding:7px;box-shadow:0 10px 30px rgba(0,0,0,.22);z-index:5}
-.tab button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 10px;border-radius:19px;font-size:11px;font-weight:600;color:var(--bart);flex:1;min-width:0}.tab button.on{background:var(--bara);color:var(--baraT)}.tab svg{width:20px;height:20px}
+.tab button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 10px;border-radius:19px;font-size:11px;font-weight:600;color:var(--bart);flex:1;min-width:0}.tab button.on{background:var(--ac);color:var(--bg)}.tab svg{width:20px;height:20px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row.g8{justify-content:flex-start;gap:8px}.wrapr{flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:14px;font-weight:700;padding:0 18px;background:var(--ink);color:var(--bg);text-decoration:none;border:1px solid transparent}.btn.g{background:var(--card);color:var(--ink);border-color:var(--ln)}.btn.wide{width:100%;margin-top:12px}.btn.sm2{min-height:40px;padding:0 14px;font-size:14px}.btn[disabled]{opacity:.5}
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}.sheet[hidden]{display:none}.sheet>.in{padding-bottom:90px}.sheet .in{max-width:520px;margin:0 auto}
@@ -359,6 +360,10 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?lo
 function gload2(){try{var r=ls("alertBuilderGH");if(r)G=Object.assign(G,JSON.parse(r))}catch(e){}}
 function gsave2(){var o={};try{o=JSON.parse(ls("alertBuilderGH")||"{}")}catch(e){}ls("alertBuilderGH",JSON.stringify(Object.assign(o,{repo:G.repo,token:G.token,branch:G.branch,run:!!G.run})))}
 function ready(){return /^[\w.-]+\/[\w.-]+$/.test(G.repo||"")&&!!G.token}
+function icn(sym,bg){var sy=ST&&ST.symbols&&ST.symbols[String(sym).toUpperCase()],lg=sy&&sy.logo,t=esc(strip(sym).slice(0,4));
+if(lg&&/^data:image\//.test(lg))return'<div class="ic lg" data-bg="'+bg+'" data-t="'+t+'"><img alt="" src="'+lg+'" data-lg="1"></div>';
+return'<div class="ic" style="background:var('+bg+')">'+t+'</div>'}
+document.addEventListener("error",function(e){var im=e.target;if(!im||!im.getAttribute||!im.getAttribute("data-lg"))return;var d=im.parentNode;d.className="ic";d.style.background="var("+d.getAttribute("data-bg")+")";d.textContent=d.getAttribute("data-t")},true);
 function strip(s){return String(s).replace(/\.(TO|V|CN|NE)$/i,"")}
 function ago(iso){var m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
 function toast(m,keep){var t=$("toast");t.textContent=m;t.hidden=!m;clearTimeout(toast.t);if(m&&!keep)toast.t=setTimeout(function(){t.hidden=true},5000)}
@@ -416,7 +421,7 @@ function viewPortfolio(){var H=iHold();if(!S.t.length||!H.length){return'<div cl
  var h='<div class="lab">Portfolio value</div><div class="big">'+sym$()+ip+'<small>.'+cents+'</small></div>'+(any?'<span class="pill '+(dayV>=0?"u":"d")+'">'+(dayV>=0?"▲ ":"▼ ")+i$(Math.abs(dayV))+" · "+(dayP?(Math.abs(dayV/dayP*100)).toFixed(2)+"% ":"")+'today</span>':'<span class="pill">No day change yet</span>')+chartHtml(SR)+
  '<div class="tiles">'+tile("Gain overall",'<span class="'+sev(gain)+'">'+sg$(gain)+'</span>',cost>0?(gain>=0?"+":"-")+Math.abs(gain/cost*100).toFixed(0)+"% on cost":"")+tile("Money put in",i$(put),"buys minus sells")+tile("Dividends","~"+i$(dv),"next 12 months")+tile("Alerts",hot+" of "+on,"true right now")+'</div>'+
  '<h2>Holdings <span>'+H.length+' stock'+(H.length==1?"":"s")+'</span></h2><div class="list">'+H.slice().sort(function(a,b){return b.mv-a.mv}).map(function(x,i){var c=chg(x),hs=x.s.hist&&x.s.hist.c?x.s.hist.c.slice(-40):null,up=c?c.v>=0:true,ix=COLS[S.t.indexOf(x.t)%COLS.length];
-  return'<button class="hrw" data-stock="'+esc(x.sym)+'"><div class="ic" style="background:var('+ix+')">'+esc(strip(x.sym).slice(0,4))+'</div><div class="mid"><div class="s">'+esc(strip(x.sym))+'</div><div class="n">'+n4(x.c.sh)+' sh · '+(x.qc=="USD"?"$":"C$")+fmtn(x.s.price)+'</div></div><div class="sp">'+spark(hs,60,28,up?"var(--up)":"var(--dn)")+'</div><div class="p"><b>'+i$(x.mv)+'</b>'+(c&&c.pct!=null?'<span class="'+sev(c.pct)+'">'+(c.pct>=0?"+":"")+c.pct.toFixed(1)+'%</span>':'<span class="mu">–</span>')+'</div></button>'}).join("")+'</div>';
+  return'<button class="hrw" data-stock="'+esc(x.sym)+'">'+icn(x.sym,ix)+'<div class="mid"><div class="s">'+esc(strip(x.sym))+'</div><div class="n">'+n4(x.c.sh)+' sh · '+(x.qc=="USD"?"$":"C$")+fmtn(x.s.price)+'</div></div><div class="sp">'+spark(hs,60,28,up?"var(--up)":"var(--dn)")+'</div><div class="p"><b>'+i$(x.mv)+'</b>'+(c&&c.pct!=null?'<span class="'+sev(c.pct)+'">'+(c.pct>=0?"+":"")+c.pct.toFixed(1)+'%</span>':'<span class="mu">–</span>')+'</div></button>'}).join("")+'</div>';
  h+=trackedList(H);return{h:h,SR:SR}}
 function tile(k,v,s){return'<div class="tl"><div class="k">'+k+'</div><div class="n">'+v+'</div><div class="s">'+(s||"&nbsp;")+'</div></div>'}
 /* ---------- stock sheet ---------- */
@@ -481,7 +486,7 @@ function SGT(key,opts,val){return'<div class="seg full" role="group">'+opts.map(
 var RDO=[["down","Round down"],["up","Round up"],["near","Round to nearest"],["keep","Keep the fraction"]];
 function trackedList(H){var held={};H.forEach(function(x){held[x.sym]=1});var L=S.t.filter(function(t){return !held[t.sym.toUpperCase()]});if(!L.length)return"";
  return'<h2 style="margin-top:24px">Not holding yet <span>'+L.length+'</span></h2><div class="list">'+L.map(function(t){var c=pcalc(t.pos),n=t.ls.filter(function(x){return x.on}).length,tr=t.pos.trades&&t.pos.trades.length;
-  return'<button class="hrw" data-stock="'+esc(t.sym.toUpperCase())+'"><div class="ic" style="background:var(--oth)">'+esc(strip(t.sym).slice(0,4))+'</div><div class="mid"><div class="s">'+esc(strip(t.sym))+'</div><div class="n">'+(c.sh>0?"Waiting for a price":tr?"No shares held now":"No trades yet")+' · '+n+' alert'+(n==1?"":"s")+'</div></div><div class="sp"></div><span class="mu">›</span></button>'}).join("")+'</div>'}
+  return'<button class="hrw" data-stock="'+esc(t.sym.toUpperCase())+'">'+icn(t.sym,"--oth")+'<div class="mid"><div class="s">'+esc(strip(t.sym))+'</div><div class="n">'+(c.sh>0?"Waiting for a price":tr?"No shares held now":"No trades yet")+' · '+n+' alert'+(n==1?"":"s")+'</div></div><div class="sp"></div><span class="mu">›</span></button>'}).join("")+'</div>'}
 /* ----- trades card ----- */
 function trRow(t,r,p,u,tag){var ix=p.trades.indexOf(t),tg=tag?'<span class="ich" style="margin-left:8px;vertical-align:1px">'+tag+'</span>':'';
  if(r.split)return'<button class="al trb" data-te="edit|'+ix+'"><div><b><span class="ich i" style="margin:0 8px 0 0">Split</span></b><div class="mu sm">'+esc(t.date)+' · '+esc(splitTxt(t))+'</div></div><div class="row g8"><span class="mu">'+n4(r.sh)+' held</span><span class="chev2">›</span></div></button>';
