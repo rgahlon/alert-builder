@@ -105,7 +105,7 @@ textarea{width:100%;border:1px solid var(--ln);background:var(--inset);border-ra
 .hdr2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.hdr2 .acts{display:flex;gap:8px}
 .btn.sm2.g{min-height:40px}
 .trb{width:100%;text-align:left;background:none;border-radius:0}.trb:active{opacity:.7}
-.trb .chev2{color:var(--mu);font-size:18px}
+.trb>div:first-child{min-width:0}.trb .chev2{color:var(--mu);font-size:18px}
 .fbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;white-space:nowrap;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:16;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
 .fbar[hidden]{display:none}body.lock .fbar{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .fbar span{overflow:hidden;text-overflow:ellipsis}.fbar button{white-space:nowrap;min-height:40px;border-radius:999px;padding:0 14px;font-weight:700;font-size:13.5px}.fbar .fb1{background:var(--bg);color:var(--ink)}.fbar .fb2{color:var(--bg);opacity:.85}.fbar button[disabled]{opacity:.5}
@@ -469,12 +469,12 @@ function trackedList(H){var held={};H.forEach(function(x){held[x.sym]=1});var L=
  return'<h2 style="margin-top:24px">Not holding yet <span>'+L.length+'</span></h2><div class="list">'+L.map(function(t){var c=pcalc(t.pos),n=t.ls.filter(function(x){return x.on}).length,tr=t.pos.trades&&t.pos.trades.length;
   return'<button class="hrw" data-stock="'+esc(t.sym.toUpperCase())+'"><div class="ic" style="background:var(--oth)">'+esc(strip(t.sym).slice(0,4))+'</div><div class="mid"><div class="s">'+esc(strip(t.sym))+'</div><div class="n">'+(c.sh>0?"Waiting for a price":tr?"No shares held now":"No trades yet")+' · '+n+' alert'+(n==1?"":"s")+'</div></div><div class="sp"></div><span class="mu">›</span></button>'}).join("")+'</div>'}
 /* ----- trades card ----- */
-function trRow(t,r,p,u){var ix=p.trades.indexOf(t);
- if(r.split)return'<button class="al trb" data-te="edit|'+ix+'"><div><b>Split</b><div class="mu sm">'+esc(t.date)+' · '+esc(splitTxt(t))+'</div></div><div class="row g8"><span class="mu">'+n4(r.sh)+' sh after</span><span class="chev2">›</span></div></button>';
- return'<button class="al trb'+(r.bad?" bad":"")+'" data-te="edit|'+ix+'"><div><b>'+(t.side=="buy"?"Bought":"Sold")+' '+n4(t.sh)+' @ '+mny(+t.px,t.cur||u)+'</b><div class="mu sm">'+esc(t.date)+(r.fee?' · fee '+mny(r.fee,r.tc||u):"")+'</div></div><div class="row g8"><b>'+mny(r.amt,u)+'</b><span class="chev2">›</span></div></button>'}
-function tradesCard(t){var p=t.pos,u=p.cur||"USD",c=pcalc(p),f=TE&&TE.sym==t.sym.toUpperCase()?TE:null,rows=c.rows.slice().reverse();
+function trRow(t,r,p,u,tag){var ix=p.trades.indexOf(t),tg=tag?'<span class="ich" style="margin-left:8px;vertical-align:1px">'+tag+'</span>':'';
+ if(r.split)return'<button class="al trb" data-te="edit|'+ix+'"><div><b><span class="ich i" style="margin:0 8px 0 0">Split</span></b><div class="mu sm">'+esc(t.date)+' · '+esc(splitTxt(t))+tg+'</div></div><div class="row g8"><span class="mu">'+n4(r.sh)+' sh after</span><span class="chev2">›</span></div></button>';
+ return'<button class="al trb'+(r.bad?" bad":"")+'" data-te="edit|'+ix+'"><div><b><span style="color:var(--'+(t.side=="buy"?"up":"dn")+')">'+(t.side=="buy"?"Buy":"Sell")+'</span> <span style="white-space:nowrap">'+n4(t.sh)+' @ '+mny(+t.px,t.cur||u)+'</span></b><div class="mu sm">'+esc(t.date)+(r.fee?' · fee '+mny(r.fee,r.tc||u):"")+tg+'</div></div><div class="row g8"><b style="white-space:nowrap">'+mny(r.amt,u)+'</b><span class="chev2">›</span></div></button>'}
+function tradesCard(t){var p=t.pos,u=p.cur||"USD",c=pcalc(p),f=TE&&TE.sym==t.sym.toUpperCase()?TE:null,rows=c.rows.slice();
  return'<div class="card"><div class="hdr2"><h2 class="m0">Trades</h2><div class="acts"><button class="btn g sm2" data-te="new|trade">+ Trade</button><button class="btn g sm2" data-te="new|split">+ Split</button></div></div>'+(f?teForm(t,f):"")+
- (rows.length?rows.map(function(r){return trRow(r.t,r,p,u)}).join(""):(f?"":'<p class="mu" style="margin-top:10px">No trades yet. Add your first buy to track profit and loss.</p>'))+
+ (rows.length?'<div class="mu sm" style="margin:12px 0 0">Oldest at the top, newest at the bottom</div>'+rows.map(function(r,i){return trRow(r.t,r,p,u,rows.length>1?(i==0?"Oldest":i==rows.length-1?"Newest":""):"")}).join(""):(f?"":'<p class="mu" style="margin-top:10px">No trades yet. Add your first buy to track profit and loss.</p>'))+
  (c.err.length?'<div class="callout">'+c.err.map(esc).join("<br>")+'</div>':"")+'</div>'}
 function teForm(t,f){var u=t.pos.cur||"USD",ed=f.idx>=0,o;
  if(f.kind=="trade"){var oc=f.cur!=u;
