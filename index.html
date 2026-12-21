@@ -544,7 +544,7 @@ function acctRename(i,v){var A=accts(),old=A[i],nm=acctClean(v);if(!old)return;i
 /* ---------- layout lock and reorder ---------- */
 var UNL=null,LKA='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/>',LKC=LKA+'<path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',LKO=LKA+'<path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
 function lkIco(on){return on?LKO:LKC}
-var LAYD={i:["pl","al","rk","dv","cu","wi"],p:["hero","tiles","hold"],pt:["gain","put","div","alr"],s:["chart","tiles","pos","acct","alerts","trades"],a:["lc","hot","all"],st:["day","wk","earn","vol","rsi","short","rate","tgt"]};
+var LAYD={i:["pl","rk","dv","cu","wi"],p:["hero","tiles","hold"],pt:["gain","put","div","alr"],s:["chart","tiles","pos","acct","alerts","trades"],a:["lc","hot","all"],st:["day","wk","earn","vol","rsi","short","rate","tgt"]};
 function lay(k){var d=LAYD[k],a=S.lay&&Array.isArray(S.lay[k])?S.lay[k].filter(function(x){return d.indexOf(x)>=0}):[];d.forEach(function(x,i){if(a.indexOf(x)<0){var pr=i>0?a.indexOf(d[i-1]):-1;if(pr>=0)a.splice(pr+1,0,x);else a.push(x)}});return a}
 function layMove(k,a,b){var o=lay(k),i=o.indexOf(a),j=o.indexOf(b);if(i<0||j<0)return;o[i]=b;o[j]=a;S.lay=S.lay||{};S.lay[k]=o}
 function lyHint(){return'<p class="lyhint">Use the arrows to move items. Tap the lock when you are done.</p>'}
@@ -555,7 +555,7 @@ var TNAMES={gain:"Gain overall",put:"Money put in",div:"Dividends",alr:"Alerts",
 function layP(H,SR,HERO,TLS,HOLD){var ord=lay("p"),tk=lay("pt"),h="";
  if(UNL=="p"){h=lyHint();var N={hero:"Value and chart",hold:"Holdings"},ids=ord;ord.forEach(function(k,i){h+=k=="tiles"?'<div class="lytg">'+tk.map(function(x,j){return lyTile("pt",tk,j,TNAMES[x])}).join("")+'</div>':lySec("p",ids,i,N[k])});return h}
  ord.forEach(function(k){h+=k=="hero"?HERO:k=="tiles"?'<div class="tiles">'+tk.map(function(x){return TLS[x]}).join("")+'</div>':HOLD+(acf()?"":trackedList(H))});return{h:h,SR:SR}}
-function layI(C){var ord=lay("i"),N={pl:"Today's profit and loss",al:"Allocation",rk:"Risk check",dv:"Dividends",cu:"Coming up, next 30 days",wi:"What if"};
+function layI(C){var ord=lay("i"),N={pl:"Today's profit and loss",rk:"Risk check",dv:"Dividends",cu:"Coming up, next 30 days",wi:"What if"};
  if(UNL=="i")return lyHint()+ord.map(function(k,i){return lySec("i",ord,i,N[k])}).join("");return ord.map(function(k){return C[k]}).join("")}
 function acctCard(t){if(!multiA())return"";var p=t.pos,u=p.cur||"USD",px=pxFor(t),rows=[];accts().forEach(function(a,i){var pa=pvA(p,a);if(!pa.trades.some(function(x){return x.side!="split"}))return;var c=pcalc(pa);rows.push({a:a,i:i,c:c,st:c.sh>0&&px!=null?pstats(pa,c,px):null})});if(rows.length<2)return"";
  var cc=pcalc(p),sto=cc.sh>0&&px!=null?pstats(p,cc,px):null,line=function(c,st){return c.sh>0?n4(c.sh)+" sh · avg "+mny(c.avg,u)+(st&&st.unp!=null?' · <span class="'+sev(st.unp)+'">'+(st.unp>=0?"+":"")+st.unp.toFixed(1)+'%</span>':""):"No shares now"};
@@ -575,7 +575,7 @@ function closeStock(){document.documentElement.dataset.gt=TAB=="p"?"1":"0";UNL=n
 function viewInsights(){var H=iHold();if(!H.length)return'<div class="card"><h2>Nothing to show yet</h2><p class="mu">Insights need positions and prices.</p></div>';var SR=iSeries(),DV=iDivs(H);
  var G=[["t","Stock"],["s","Sector"],["c","Currency"]];if(multiA())G.push(["a","Account"]);if(IG=="a"&&!multiA())IG="t";
  var side=function(k,l){return'<button type="button" data-iws="'+k+'" class="'+(IW.side==k?"on":"")+'">'+l+'</button>'};
- var C={pl:'<div class="card"><h2>Today\'s profit and loss</h2><div id="ipl">'+iPL(H)+'</div></div>',al:'<div class="card"><div class="row wrapr"><h2 class="m0">Allocation</h2><div class="seg">'+G.map(function(g){return'<button type="button" data-iag="'+g[0]+'" class="'+(IG==g[0]?"on":"")+'">'+g[1]+'</button>'}).join("")+'</div></div><div id="ial" class="gap">'+iAL(H)+'</div></div>',rk:'<div class="card"><h2>Risk check</h2>'+iRK(H,SR)+'</div>',dv:'<div class="card"><h2>Dividends</h2>'+(DV.h||DV)+'</div>',cu:'<div class="card"><h2>Coming up, next 30 days</h2>'+iCU(H,DV&&DV.rows?DV:null)+'</div>',wi:'<div class="card"><h2>What if</h2><div class="seg gapb" id="iws">'+side("buy","Buy")+side("sell","Sell")+'</div><div id="iwf"></div><div id="iwr" class="gap"></div></div>'};return layI(C)}
+ var C={pl:'<div class="card"><h2>Today\'s profit and loss</h2><div id="ipl">'+iPL(H)+'</div></div>',rk:'<div class="card"><h2>Risk check</h2>'+iRK(H,SR)+'</div>',dv:'<div class="card"><h2>Dividends</h2>'+(DV.h||DV)+'</div>',cu:'<div class="card"><h2>Coming up, next 30 days</h2>'+iCU(H,DV&&DV.rows?DV:null)+'</div>',wi:'<div class="card"><h2>What if</h2><div class="seg gapb" id="iws">'+side("buy","Buy")+side("sell","Sell")+'</div><div id="iwf"></div><div id="iwr" class="gap"></div></div>'};return layI(C)}
 function wireInsights(){var H=iHold();if(!H.length||UNL=="i")return;ISIG="";iWF(H);iWR(H)}
 /* ---------- Watchlist ---------- */
 function viewWatch(){var L=S.wl.map(wlRow),cats=S.wcat||[];if(!L.length)return'<div class="card"><h2>Your watchlist is empty</h2><p class="mu">Add tickers on the Watchlist tab of the builder page.</p></div>';
