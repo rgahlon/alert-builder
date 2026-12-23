@@ -169,6 +169,7 @@ button:active:not(:disabled),.btn:active,[data-ap]:active{transform:scale(.97);f
 .tab::before{content:"";position:absolute;left:var(--hx,0%);top:var(--ht,0%);width:var(--hw,0%);height:var(--hh,0%);border-radius:19px;background:var(--ac);opacity:0;pointer-events:none}.tab.hl::before{opacity:1}.tab.hlx::before{transition:left .34s cubic-bezier(.3,.9,.3,1),width .34s cubic-bezier(.3,.9,.3,1)}.tab button{position:relative;z-index:1}.tab.hl button.on{background:transparent}
 .tab button:active:not(:disabled){transform:scale(.9);opacity:.7;filter:none}.fbar button:active:not(:disabled){transform:scale(.92);filter:brightness(.8)}
 .chips.acb{position:relative}.chips.acb .chip{position:relative;z-index:1;transition:color .25s ease,transform .12s ease,filter .12s ease,opacity .12s ease}.chips.acb::before{content:"";position:absolute;z-index:0;left:var(--hx,0%);top:var(--ht,0%);width:var(--hw,0%);height:var(--hh,0%);border-radius:var(--r-pill);background:var(--ink);opacity:0;pointer-events:none}.chips.acb.hl::before{opacity:1}.chips.acb.hlx::before{transition:left .3s cubic-bezier(.3,.9,.3,1),width .3s cubic-bezier(.3,.9,.3,1),top .3s ease,height .3s ease}.chips.acb.hl .chip.on{background:transparent;border-color:transparent}
+.note.stl{border-style:solid;border-color:var(--amb);color:var(--mu);font-size:12.5px;line-height:1.4;padding:9px 12px;margin:0 0 12px}
 .swnew{position:relative;z-index:1;display:flow-root}.swghost{position:absolute;left:0;right:0;z-index:0;pointer-events:none;transform-origin:center top}#view.swing{position:relative;overflow-x:clip}#acl{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:54px;font-weight:800;letter-spacing:.5px;color:var(--ink);z-index:60;pointer-events:none;opacity:0;text-shadow:0 4px 30px var(--bg),0 0 12px var(--bg)}
 .chips.acb .acdi{position:absolute;left:50%;bottom:-9px;width:5px;height:5px;margin-left:-2.5px;border-radius:5px;background:var(--mu);opacity:.55;pointer-events:none;transition:width .3s cubic-bezier(.22,.8,.2,1),margin-left .3s cubic-bezier(.22,.8,.2,1),background-color .25s ease,opacity .25s ease}.chips.acb .chip.on .acdi{width:22px;margin-left:-11px;background:var(--ac);opacity:1}.chips.acb{margin-bottom:calc(var(--gap-l) + 10px)}.dr2:has(.chips.acb){margin-bottom:calc(var(--gap-l) + 10px)}.dr2 .chips.acb{margin-bottom:0}
 @media (prefers-reduced-motion:reduce){.sheet:not([hidden]),.sheet.closing,.apin,.apbd{animation:none!important}button,.btn,.hrw,[data-ap],[data-stock],.tab,.fbar,.tab::before,.chips.acb::before{transition:none!important}}
@@ -466,6 +467,30 @@ if(S.wl&&S.wl.length)s+="watchlist:\n"+S.wl.map(function(x){return"  - "+JSON.st
 return S.t.length||(S.wl&&S.wl.length)?s:"# Add a stock to get started.\n"}
 function nv(v,d){return v===""||isNaN(+v)?d:+v}
 function b64e(t){return btoa(unescape(encodeURIComponent(t)))}
+var RB=null,CONFL=false;
+function jn(t){try{return JSON.stringify(JSON.parse(t))}catch(e){return String(t)}}
+function b64d(c){try{return decodeURIComponent(escape(atob(String(c).replace(/\s/g,""))))}catch(e){return null}}
+async function remoteChanged(){if(RB===null)return false;var r=await gh("/contents/builder-state.json?ref="+encodeURIComponent(G.branch||"main"));if(r.status==404)return false;if(!r.ok)throw new Error(await emsg(r));var j=await r.json();if(!j||j.content==null||j.encoding!="base64")return false;var t=b64d(j.content);if(t===null)return false;return jn(t)!==jn(RB)}
+async function commitBoth(Y,J,msg){var br=encodeURI(G.branch||"main"),c1,pre=true;
+ for(var at=0;at<2;at++){
+  try{
+   var r1=await gh("/git/ref/heads/"+br);if(!r1.ok)throw new Error(await emsg(r1));var c0=(await r1.json()).object.sha;
+   var r2=await gh("/git/commits/"+c0);if(!r2.ok)throw new Error(await emsg(r2));var t0=(await r2.json()).tree.sha;
+   var r3=await gh("/git/trees",{method:"POST",body:JSON.stringify({base_tree:t0,tree:[{path:"alerts.yaml",mode:"100644",type:"blob",content:Y},{path:"builder-state.json",mode:"100644",type:"blob",content:J}]})});if(!r3.ok)throw new Error(await emsg(r3));var t1=(await r3.json()).sha;
+   if(t1===t0)return "same";
+   var r4=await gh("/git/commits",{method:"POST",body:JSON.stringify({message:msg,tree:t1,parents:[c0]})});if(!r4.ok)throw new Error(await emsg(r4));c1=(await r4.json()).sha
+  }catch(e){e.pre=true;throw e}
+  var r5=await gh("/git/refs/heads/"+br,{method:"PATCH",body:JSON.stringify({sha:c1,force:false})});
+  if(r5.ok)return "ok";var m5=await emsg(r5);
+  if(at==0&&/not a fast.?forward/i.test(m5))continue; /* the check job pushed in between: take the new tip and try once more */
+  throw new Error(/not a fast.?forward/i.test(m5)?"422 GitHub changed while saving (another save or the price check)":m5)}}
+function nyp(d){var o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"}).formatToParts(d).forEach(function(p){o[p.type]=p.value});return{ymd:o.year+"-"+o.month+"-"+o.day,h:(+o.hour%24)+(+o.minute)/60,wd:o.weekday}}
+function staleNote(){if(!ST||!ST.asof)return "";var a=new Date(ST.asof),n=new Date();if(isNaN(a)||a>n)return "";var pa=nyp(a),pn=nyp(n),seen={},cnt=0;
+ for(var i=1;i<60;i++){var d=new Date(a.getTime()+i*72e5),q=nyp(d);if(q.ymd>pn.ymd)break;if(seen[q.ymd]||q.ymd==pa.ymd)continue;seen[q.ymd]=1;if(q.wd=="Sat"||q.wd=="Sun")continue;if(q.ymd==pn.ymd&&pn.h<16.5)continue;cnt++}
+ var midday=pa.ymd==pn.ymd&&pn.wd!="Sat"&&pn.wd!="Sun"&&pn.h>=10.5&&pn.h<16&&n-a>108e5;
+ if(cnt<2&&!midday)return "";
+ var lbl=a.toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+ return '<div class="note stl" role="status">Prices are from '+esc(lbl)+' and have not updated since. Open the Alerts tab and run a fresh check. If it keeps happening, look at the Actions page on GitHub.</div>'}
 async function put(path,text,msg){var r=await gh("/contents/"+path+"?ref="+encodeURIComponent(G.branch||"main")),sha;if(r.ok)sha=(await r.json()).sha;else if(r.status!=404)throw new Error(await emsg(r));var bd={message:msg,content:b64e(text),branch:G.branch||"main"};if(sha)bd.sha=sha;var p=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify(bd)});if(!p.ok)throw new Error(await emsg(p))}
 /* ===== Portfolio Manager B. Engine above is copied from the builder page so every number matches. ===== */
 CAT.forEach(function(c){CT[c[0]]=c});
@@ -520,7 +545,7 @@ async function loadAll(quiet){if(!ready()){LOADED=false;render();return}BUSY=tru
  try{var out=await Promise.all([fetchRaw("builder-state.json"),fetchRaw("state.json")]),b=out[0],s=out[1];
   if(b.missing){var rc=await gh("");if(!rc.ok)throw new Error(await emsg(rc));S={v:2,iv:"1d",t:[]};LOADERR="No saved portfolio found. Open the builder page, add your stocks and press Save to GitHub."}
   else{var d;try{d=JSON.parse(b.text)}catch(x){throw new Error("builder-state.json is not valid JSON, so it was not loaded. Nothing was changed.")}S=d&&d.v==2&&d.t?d:d&&d.t?migrate(d):{v:2,iv:"1d",t:[]}}
-  fixS();var dp=ls(DPK);if(dp=="CAD"||dp=="USD")S.disp=dp;SAVED=JSON.stringify(S);snap=sig();TE=null;
+  fixS();var dp=ls(DPK);if(dp=="CAD"||dp=="USD")S.disp=dp;SAVED=JSON.stringify(S);snap=sig();TE=null;RB=b.missing?"":b.text;CONFL=false;
   ST=null;if(!s.missing){try{ST=JSON.parse(s.text)._status||null}catch(e){}}
   LOADED=true;OLD=false;OLDFAIL=false;cacheSave(b.missing?"":b.text,s.missing?"":s.text);if(!ST&&!LOADERR)LOADERR="No prices yet. Run a check from the Alerts tab, or wait for the next scheduled run."}
  catch(e){if(OLD&&!/^401|Bad credentials|^404/.test(e.message)){BUSY=false;OLDFAIL=true;toast("Could not update. Showing your last saved view.");render();return}LOADERR=/^401|Bad credentials/.test(e.message)?"GitHub rejected the token. Check it in Connection settings.":/^404/.test(e.message)?"GitHub could not find that repo. Check the name, and that the token can read it.":"Could not load: "+e.message;LOADED=false;OLD=false}
@@ -682,7 +707,7 @@ function viewAlerts(){var AL=alertList(),hot=AL.filter(function(a){return a.hit}
 function connectCard(){return'<div class="card"><h2>Connect to your alerts repo</h2><p class="mu">Your token stays in this browser and is sent only to api.github.com. To save changes it needs Contents: Read and write.</p><label class="fl">Repo (owner/name)<input id="crepo" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(G.repo||"")+'" placeholder="yourname/stock-alerts"></label><label class="fl">Token<input id="ctok" type="password" autocomplete="off" value="'+esc(G.token||"")+'" placeholder="fine-grained token, Contents: Read and write"></label><label class="fl">Branch<input id="cbr" autocomplete="off" value="'+esc(G.branch||"main")+'"></label><div class="row g8"><button class="btn" data-act="connect">Save and load</button>'+(G.token?'<button class="btn g" data-act="disc">Disconnect</button>':"")+'</div></div>'}
 function render(){var t=TAB,v=$("view"),hd=$("tr2h"),cu0=$("cur");if(cu0.parentNode!==hd)hd.insertBefore(cu0,hd.firstChild);var sub={p:"Portfolio",i:"Insights",w:"Watchlist",a:"Alerts"};$("ttl").textContent=sub[t];$("pgl").hidden=t!="p";document.documentElement.dataset.gt=t=="p"?"1":"0";lockUI();$("cur").style.visibility=t=="p"||t=="i"?"":"hidden";
  Array.prototype.forEach.call($("tab").children,function(b){b.classList.toggle("on",b.dataset.t==t);if(b.dataset.t==t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});tabHl();Array.prototype.forEach.call($("cur").children,function(b){b.classList.toggle("on",b.dataset.c==iD());b.setAttribute("aria-pressed",String(b.dataset.c==iD()))});
- var banner=LOADERR&&LOADED?'<div class="note">'+esc(LOADERR)+'</div>':"";var row2=LOADED&&!dsk()&&(t=="p"||t=="i"),dab=LOADED&&dsk()&&(t=="p"||t=="i")&&multiA();if(row2)banner='<div class="dr2">'+acctBar()+'<span id="curslot"></span></div>'+banner;else if(dab)banner='<div class="dr2">'+acctBar()+'</div>'+banner;else if(LOADED&&(t=="p"||t=="i"))banner=acctBar()+banner;
+ var banner=LOADERR&&LOADED?'<div class="note">'+esc(LOADERR)+'</div>':"";var row2=LOADED&&!dsk()&&(t=="p"||t=="i"),dab=LOADED&&dsk()&&(t=="p"||t=="i")&&multiA();if(row2)banner='<div class="dr2">'+acctBar()+'<span id="curslot"></span></div>'+banner;else if(dab)banner='<div class="dr2">'+acctBar()+'</div>'+banner;else if(LOADED&&(t=="p"||t=="i"))banner=acctBar()+banner;if(LOADED&&(t=="p"||t=="i"))banner+=staleNote();
  if(!ready()||(!LOADED&&!BUSY)){v.classList.remove("icols","wcols");v.classList.add("nw");v.innerHTML=(LOADERR?'<div class="note">'+esc(LOADERR)+'</div>':"")+connectCard();return}
  if(!LOADED){v.classList.remove("icols","wcols");v.classList.add("nw");v.innerHTML='<div class="card"><h2>Loading your portfolio...</h2><p class="mu">Reading your saved settings and the last run from GitHub.</p></div>';return}
  v.classList.remove("nw","icols","wcols");var SRx=null;if(t=="p"){var r=viewPortfolio();if(typeof r=="string")v.innerHTML=banner+r;else{v.innerHTML=banner+r.h;deskP(v);if(r.cf)cfWire(r.cf);else wireChart(r.SR)}}
@@ -841,10 +866,12 @@ window.addEventListener("resize",function(){if(CHD&&$("chsv"))chDraw()});
 function saveWhy(e,st){var m=String(e&&e.message||e),h=st?"":/^409/.test(m)?" GitHub says the file changed while you were saving. Press Save again.":/^401|Bad credentials/.test(m)?" The token was rejected. Check it in Connection settings.":/^(403|404)/.test(m)?" The token needs Contents: Read and write on this repo.":/^(TypeError|Failed to fetch|Load failed|NetworkError)/.test(m)||/Failed to fetch|Load failed|NetworkError/.test(m)?" Check your connection.":"";return m+"."+h}
 async function saveAll(){if(!ready()){toast("Connect to GitHub first (gear icon).");return}if(OLD){toast(OLDFAIL?"Could not reach GitHub to check for newer data, so saving is paused. Pull down to refresh, then try again.":"Still loading your latest data. Try again in a moment.");return}if(BUSY)return;BUSY=true;pillUI();toast("Saving...",true);var step=0;
  try{var Y=genYaml(),J=JSON.stringify(S,null,1),SS=JSON.stringify(S),SG=sig();
-  await put("alerts.yaml",Y,"Update alerts from Portfolio Manager");step=1;await put("builder-state.json",J,"Update builder settings");SAVED=SS;snap=SG;try{localStorage.setItem(CK.b,J)}catch(x){}PU=Date.now()+2500;setTimeout(pillUI,2600);
+  if(!CONFL&&await remoteChanged()){CONFL=true;BUSY=false;toast("Not saved. Your settings file on GitHub changed since you loaded it, maybe from another device. Nothing was written. Press Save again to replace it with your version, or Undo to drop your changes and load the newer one.",false,20000);render();return}
+  try{await commitBoth(Y,J,"Update alerts and settings from Portfolio Manager")}catch(e0){if(e0.pre&&!/^401|Bad credentials/.test(e0.message)){await put("alerts.yaml",Y,"Update alerts from Portfolio Manager");step=1;await put("builder-state.json",J,"Update builder settings")}else throw e0}
+  RB=J;CONFL=false;SAVED=SS;snap=SG;try{localStorage.setItem(CK.b,J)}catch(x){}PU=Date.now()+2500;setTimeout(pillUI,2600);
   step=2;if(G.run){var d=await gh("/actions/workflows/alerts.yml/dispatches",{method:"POST",body:JSON.stringify({ref:G.branch||"main"})});toast(d.ok?"Saved. A check is running now.":"Saved, but GitHub would not start a run (the token needs the Actions permission).")}else toast("Saved. Your next scheduled run will use it.")}
  catch(e){if(step==2)toast("Saved, but could not start a check: "+saveWhy(e));else toast("Save failed: "+saveWhy(e,step)+(step?" Your alerts file was updated but your settings file was not, so press Save again to finish.":" Nothing was changed on GitHub."),false,15000)}BUSY=false;render()}
-function undoAll(){if(!SAVED)return;S=JSON.parse(SAVED);fixS();var dp=ls(DPK);if(dp=="CAD"||dp=="USD")S.disp=dp;TE=null;AE=null;snap=sig();render();toast("Changes undone.")}
+function undoAll(){if(CONFL){CONFL=false;TE=null;AE=null;toast("Loading the newer version...",true);loadAll(true);return}if(!SAVED)return;S=JSON.parse(SAVED);fixS();var dp=ls(DPK);if(dp=="CAD"||dp=="USD")S.disp=dp;TE=null;AE=null;snap=sig();render();toast("Changes undone.")}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-te],#fsave,#fundo");if(!b)return;if(b.id=="fsave")return saveAll();if(b.id=="fundo")return undoAll();
  var q=b.dataset.te.split("|"),k=q[0];if(k=="new"){teOpen(q[1],-1)}else if(k=="edit"){teOpen("trade",+q[1])}else if(k=="cancel"){TE=null;openStock(SEL)}else if(k=="save")teSave();else if(k=="del")teDel();
  else if(k=="set"){TE[q[1]]=q[2];TE.msg="";openStock(SEL);teHint()}});
@@ -1172,7 +1199,7 @@ async function ptrRefresh(){if(!ready()||BUSY){return}BUSY=true;ptrDraw(70,true)
  try{var dirty=sig()!=snap,s=await ghRaw("state.json"),ns=null;if(!s.missing){try{ns=JSON.parse(s.text)._status||null}catch(e){}}
   var bt=null;if(!dirty){var bb=await ghRaw("builder-state.json");if(!bb.missing)bt=bb.text}
   if(ns)ST=ns;
-  if(bt&&sig()!=snap){dirty=true;bt=null}if(bt){var d=JSON.parse(bt);if(d&&d.t){S=d.v==2?d:migrate(d);fixS();var dp=ls(DPK);if(dp=="CAD"||dp=="USD")S.disp=dp;SAVED=JSON.stringify(S);snap=sig();OLD=false;OLDFAIL=false}}
+  if(bt&&sig()!=snap){dirty=true;bt=null}if(bt){var d=JSON.parse(bt);if(d&&d.t){S=d.v==2?d:migrate(d);fixS();var dp=ls(DPK);if(dp=="CAD"||dp=="USD")S.disp=dp;SAVED=JSON.stringify(S);snap=sig();RB=bt;CONFL=false;OLD=false;OLDFAIL=false}}
   BUSY=false;render();toast("Updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+(dirty?" (prices only, your unsaved changes were kept)":""))}
  catch(e){BUSY=false;toast("Could not refresh: "+e.message)}
  ptrDraw(0,false)}
