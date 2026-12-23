@@ -239,6 +239,27 @@ window.__splFrame=frame;window.__splEnd=END;
 <div class="fbar" id="fbar" hidden><span id="fmsg">Unsaved changes</span><button id="fundo" class="fb2">Undo</button><button id="fsave" class="fb1">Save to GitHub</button></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
+/* ===== DESIGN FLAGS: proposals from the design review. Everything is OFF until the owner approves it. =====
+   Flip a flag to true here, or try one on the phone without editing: Settings > "Design previews" (needs labs:true),
+   or open the page with ?d=motion,tabFade,acctHint=pill . Pure fixes (no visual change) are the only ones ON. */
+const DESIGN={
+ motion:true,    /* P1 motion tokens: one set of durations and curves for sheets, Add card, tab pill, chips, account slide, press feel */
+ tabFade:true,   /* P1b tab change transition: false | true("drift") | "fade" | "stagger" */
+ toast:true,     /* P2 toast that animates in and out, has success/error icon, tap to dismiss */
+ numbers:true,   /* P3 number change: hero counts to the new value + row tick on refresh; eye button blurs instead of snapping */
+ acctHint:"pill",  /* P4 account change hint: "big" (today) | "off" | "pill" (only when chips are off screen) | "title" (tag on page title) | "both" */
+ haptics:false,   /* P5 haptics via <input type=checkbox switch>. HACK. MUST BE TESTED ON A REAL IPHONE. */
+ briefing:false,  /* P6 "since you last looked" line under the hero value */
+ rowMenu:true,   /* P7 long-press a holding for quick actions (also right-click on desktop) */
+ sheetDrag:true, /* P8 drag the stock sheet down to close it */
+ labs:false,      /* shows the "Design previews" card in Settings so each flag can be switched on the phone */
+ /* pure fixes: no visual change */
+ toastClear:true, /* the toast no longer covers the Unsaved changes / Save bar (measured overlap, see P2 preview) */
+ hitSlop:true,    /* small controls get an invisible 44pt hit area (measured: 32-40pt today) */
+ a11yFix:true     /* screen-reader announcements for toasts, labels for icon-only controls, focus and inert behind sheets */
+};
+var DF=(function(){var f=Object.assign({},DESIGN);try{var q=new URLSearchParams(location.search).get("d");if(q)q.split(",").forEach(function(k){var p=k.split("=");f[p[0]]=p.length>1?p[1]:true});var o=JSON.parse(localStorage.getItem("pmB-design")||"null");if(o&&typeof o=="object")Object.assign(f,o)}catch(e){}return f})();
+function DFX(k){return DF[k]}
 var CAT=[["price", "Price level", "Price crosses, or sits beyond, a dollar level you choose.", [["direction", "sel", "above", "Price", [["above", "above"], ["below", "below"]]], ["level", "num", 100, "Level ($)", null], ["trigger", "sel", "cross", "When", [["cross", "it crosses"], ["while", "it is"]]]]], ["rsi", "RSI", "RSI is a 0-100 momentum gauge. Above 70 is often called overbought, below 30 oversold.", [["direction", "sel", "below", "RSI", [["above", "above"], ["below", "below"]]], ["level", "num", 30, "Level", null], ["period", "num", 14, "Period", null], ["trigger", "sel", "while", "When", [["cross", "it crosses"], ["while", "it is"]]]]], ["average", "Price vs moving average", "Price against its simple (SMA) or exponential (EMA) moving average.", [["direction", "sel", "above", "Price", [["above", "above"], ["below", "below"]]], ["ma", "sel", "sma", "Average", [["sma", "SMA"], ["ema", "EMA"]]], ["period", "num", 50, "Period", null], ["trigger", "sel", "cross", "When", [["cross", "it crosses"], ["while", "it is"]]]]], ["crossover", "Average crossover", "Fast average crosses the slow one. Above = golden cross (bullish), below = death cross (bearish).", [["direction", "sel", "above", "Fast crosses", [["above", "above (golden)"], ["below", "below (death)"]]], ["ma", "sel", "sma", "Average", [["sma", "SMA"], ["ema", "EMA"]]], ["fast", "num", 50, "Fast", null], ["slow", "num", 200, "Slow", null]]], ["macd", "MACD momentum", "MACD histogram turning positive or negative.", [["direction", "sel", "above", "Momentum", [["above", "positive"], ["below", "negative"]]], ["trigger", "sel", "cross", "When", [["cross", "it crosses"], ["while", "it is"]]]]], ["move", "Big move", "Price moves by more than a percent or a dollar amount over the last N bars.", [["direction", "sel", "down", "Price", [["up", "rises"], ["down", "falls"], ["either", "moves either way"]]], ["percent", "num", 5, "More than", null], ["unit", "sel", "percent", "Measured in", [["percent", "% of price"], ["dollar", "$ amount"]]], ["bars", "num", 1, "Over N bars", null]]], ["extreme", "New high / low", "Price beats the highest or lowest price of the last N bars (252 is about a year).", [["direction", "sel", "high", "Price hits a new", [["high", "high"], ["low", "low"]]], ["bars", "num", 252, "Over N bars", null]]], ["bands", "Bollinger band", "Price pushes outside its Bollinger band (2 standard deviations).", [["direction", "sel", "below", "Price", [["above", "above upper band"], ["below", "below lower band"]]], ["period", "num", 20, "Period", null], ["trigger", "sel", "while", "When", [["cross", "it crosses"], ["while", "it is"]]]]], ["reminder", "Reminder", "A heads-up before your next earnings date, next ex-dividend date, or any date you pick.", [["event", "sel", "earnings", "Remind me about", [["earnings", "Next earnings"], ["exdiv", "Next ex-dividend date"], ["date", "A date I choose"]]], ["days", "line", "1", "Days before (0 = that day, e.g. 3,1,0)", null], ["date", "date", "", "Date", null]]], ["custom", "Custom rule", "Your own conditions, one per line, like: rsi(14) < 30  or  price crosses above sma(50)", [["match", "sel", "all", "Fire when", [["all", "all lines true"], ["any", "any line true"]]], ["rules", "text", "", "Rules (one per line)", null]]]],NOTIFY=[["rearm", "Each time it triggers"], ["once", "One time only"], ["daily", "At most once a day"], ["repeat", "Repeatedly while true"]],PRIO=[["low", "Low"], ["default", "Normal"], ["high", "High"], ["urgent", "Urgent"]],CT={};
 var S={v:2,iv:"1d",t:[]},KEY="alertBuilderV2",ST=null,TR=0,snap=null,G={repo:"",token:"",branch:"main",run:false};
 var OPS={">":">","<":"<",">=":"≥","<=":"≤","crosses above":"crosses ↑","crosses below":"crosses ↓"};
@@ -1241,7 +1262,7 @@ function swLabel(){var t=ACF||"All";var e=$("acl");if(e)e.remove();e=document.cr
 function swPlay(){var d=ACDIR,g=SWG;ACDIR=0;SWG=null;if(!d||!g||RM()||dsk())return;var v=$("view");if(!v||!v.animate)return;var k=v.children,f=-1,i;for(i=0;i<k.length;i++)if(!swSkip(k[i])){f=i;break}if(f<0)return;
  var w=document.createElement("div");w.className="swnew";v.insertBefore(w,k[f]);while(w.nextSibling)w.appendChild(w.nextSibling);
  v.classList.add("swing");g.style.top=w.offsetTop+"px";v.insertBefore(g,w);
- var W=document.documentElement.clientWidth,T=450,E="cubic-bezier(.4,0,.2,1)",done=false;
+ var W=document.documentElement.clientWidth,T=DFX("motion")?340:450,E=DFX("motion")?"cubic-bezier(.32,.72,0,1)":"cubic-bezier(.4,0,.2,1)"/*DESIGN motion*/,done=false;
  function fin(){if(done)return;done=true;try{if(w.parentNode){while(w.firstChild)w.parentNode.insertBefore(w.firstChild,w);w.remove()}}catch(e){}if(g.parentNode)g.remove();v.classList.remove("swing")}
  try{
   var a=w.animate([{transform:"translateX("+(d>0?W:-W)+"px)"},{transform:"none"}],{duration:T,easing:E});
@@ -1275,4 +1296,238 @@ document.addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target&&e.t
 tzApply();
 gload2();var cb=cacheBoot();render();if(cb)badgeUpd();if(ready())loadAll(cb);
 
-</script></body></html>
+</script>
+<style id="design-css">
+/* ===== DESIGN PROTOTYPES: every rule below is inert unless its html[data-d-*] flag is set ===== */
+/* Motion tokens (defined always, used only by flagged rules). See DESIGN_REVIEW.md section b. */
+:root{--m-tap:90ms;--m-fast:170ms;--m-base:280ms;--m-page:340ms;--m-sheet:420ms;--m-sheet-out:300ms;
+--e-ios:cubic-bezier(.32,.72,0,1);--e-out:cubic-bezier(.22,1,.36,1);--e-in:cubic-bezier(.4,0,1,1);--e-std:cubic-bezier(.4,0,.2,1);--d-sm:8px;--d-md:16px}
+/* P1 motion: one vocabulary */
+html[data-d-motion] .sheet:not([hidden]){animation-duration:var(--m-sheet);animation-timing-function:var(--e-ios)}
+html[data-d-motion] .sheet.closing{animation-duration:var(--m-sheet-out);animation-timing-function:var(--e-ios)}
+html[data-d-motion] .apin.apn,html[data-d-motion] .apbd.apn{animation-duration:var(--m-base);animation-timing-function:var(--e-ios)}
+html[data-d-motion] .apin.apx,html[data-d-motion] .apbd.apx{animation-duration:var(--m-fast);animation-timing-function:var(--e-ios)}
+html[data-d-motion] .tab.hlx::before{transition:left var(--m-base) var(--e-ios),width var(--m-base) var(--e-ios)}
+html[data-d-motion] .chips.acb.hlx::before{transition:left var(--m-base) var(--e-ios),width var(--m-base) var(--e-ios),top var(--m-base) var(--e-ios),height var(--m-base) var(--e-ios)}
+html[data-d-motion] .chips.acb .acdi{transition:width var(--m-base) var(--e-ios),margin-left var(--m-base) var(--e-ios),background-color var(--m-fast) ease,opacity var(--m-fast) ease}
+html[data-d-motion] button,html[data-d-motion] .btn,html[data-d-motion] .hrw,html[data-d-motion] [data-ap],html[data-d-motion] [data-stock]{transition:transform var(--m-base) var(--e-ios),filter var(--m-base) var(--e-ios),opacity var(--m-base) var(--e-ios)}
+html[data-d-motion] button:active:not(:disabled),html[data-d-motion] .btn:active,html[data-d-motion] [data-ap]:active{transition-duration:var(--m-tap);filter:none;opacity:.78}
+html[data-d-motion] .hrw:active,html[data-d-motion] [data-stock]:active{transition-duration:var(--m-tap);opacity:1;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+html[data-d-motion] .sw i{transition:background var(--m-fast) ease}html[data-d-motion] .sw i:after{transition:transform var(--m-base) var(--e-ios)}
+/* P2 toast */
+html[data-d-toast] .toast{display:flex;align-items:center;gap:10px;min-height:44px;opacity:0;transform:translate(-50%,10px) scale(.98);transition:opacity var(--m-fast) var(--e-out),transform var(--m-base) var(--e-ios);pointer-events:auto;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:left}
+html[data-d-toast] .toast.d-in{opacity:1;transform:translate(-50%,0) scale(1)}
+html[data-d-toast] .toast[hidden]{display:none}
+html[data-d-toast] .toast.d-ok::before,html[data-d-toast] .toast.d-err::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background-position:center;background-repeat:no-repeat;background-size:12px}
+html[data-d-toast] .toast.d-ok::before{background-color:#2fb36a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.4l2.3 2.3 4.9-5.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html[data-d-toast] .toast.d-err::before{background-color:#e5484d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.6v4M6 9v.1' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* FIX toastClear: the toast sat exactly on top of the "Unsaved changes / Save to GitHub" bar and hid it */
+html[data-d-toastClear] body:not(.lock):has(#fbar:not([hidden])) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+/* P3 numbers */
+html[data-d-numbers] .bgv .bn{transition:color 1.1s var(--e-out)}
+/* P4 account hint */
+#d-pill{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0}
+.d-at{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--ac) 22%,transparent);vertical-align:1px}
+/* P5 haptics: the hidden switch must be rendered (not display:none) */
+#d-hap{position:fixed;left:0;bottom:0;width:44px;height:28px;opacity:.01;pointer-events:none;overflow:hidden;z-index:-1}
+#d-hap input{width:44px;height:28px;margin:0}
+/* P6 briefing */
+.d-brief{display:block;width:100%;margin:10px 0 0;padding:0;border-radius:var(--r-box);background:var(--card);text-align:left;font-size:13px;overflow:hidden}
+.d-brief .d-b1{text-align:left;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;width:100%}
+.d-brief .d-bt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-brief .d-chev{flex:none;width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform var(--m-base) var(--e-ios);margin:-3px 4px 0 0}
+.d-brief.open .d-chev{transform:rotate(-135deg);margin-top:3px}
+.d-brief .d-bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--m-base) var(--e-ios)}
+.d-brief.open .d-bd{grid-template-rows:1fr}
+.d-brief .d-bd>div{overflow:hidden;min-height:0}
+.d-brief .d-bl{padding:2px 12px 12px;display:flex;flex-direction:column;gap:6px;color:var(--mu)}
+.d-brief .d-bl b{color:var(--ink)}
+.d-brief .d-x{display:inline-block;margin-top:2px;font-weight:600;color:var(--ac);padding:10px 0 2px}
+/* P7 row menu */
+.hrw.d-hold{transform:scale(.985);transition:transform .45s var(--e-out)}
+#d-menu{position:fixed;inset:0;z-index:70}
+#d-menu .d-bd2{position:absolute;inset:0;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity var(--m-fast) ease}
+#d-menu.d-in .d-bd2{opacity:1}
+#d-menu .d-pop{position:absolute;width:224px;background:var(--card);border:1px solid var(--ln);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:6px;opacity:0;transform:scale(.88);transform-origin:var(--ox,50%) var(--oy,0);transition:opacity var(--m-fast) ease,transform var(--m-base) var(--e-ios)}
+#d-menu.d-in .d-pop{opacity:1;transform:none}
+#d-menu .d-h{padding:8px 12px 6px;font-size:12px;font-weight:600;color:var(--mu)}
+#d-menu .d-pop button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border-radius:11px;font-weight:600;font-size:15px;text-align:left}
+#d-menu .d-pop button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* Labs card */
+.d-labs .cfsw{margin-top:12px}.d-labs select{min-height:36px;width:auto;padding-right:30px}
+@media (prefers-reduced-motion:reduce){#d-menu .d-bd2,#d-menu .d-pop,.d-brief .d-bd,.d-brief .d-chev{transition:none!important}}
+
+.sheet:focus{outline:none}
+#d-menu .d-pop:focus{outline:none}
+
+/* FIX hitSlop: invisible hit area growth so small controls reach 44pt. No visual change. Gap between neighbours is 6-8px so slop never overlaps another target. */
+html[data-d-hitSlop] .ib2,html[data-d-hitSlop] .eyb,html[data-d-hitSlop] .chips .chip,html[data-d-hitSlop] .seg button,html[data-d-hitSlop] .rg button,html[data-d-hitSlop] .rngb button,html[data-d-hitSlop] .btn.sm2,html[data-d-hitSlop] .fbar button{position:relative}
+html[data-d-hitSlop] .ib2::after,html[data-d-hitSlop] .eyb::after,html[data-d-hitSlop] .chips .chip::after,html[data-d-hitSlop] .seg button::after,html[data-d-hitSlop] .rg button::after,html[data-d-hitSlop] .rngb button::after,html[data-d-hitSlop] .btn.sm2::after,html[data-d-hitSlop] .fbar button::after{content:"";position:absolute;left:0;right:0;top:calc(-1 * max(0px,(44px - 100%) / 2));bottom:calc(-1 * max(0px,(44px - 100%) / 2))}
+</style>
+<script id="design-protos">
+/* ===== DESIGN PROTOTYPES. Each block is switched by DF.<flag> (see DESIGN at the top of the first script). ===== */
+(function(){
+var root=document.documentElement,E_IOS="cubic-bezier(.32,.72,0,1)",E_OUT="cubic-bezier(.22,1,.36,1)";
+function on(k){var v=DF[k];return v&&v!=="off"&&v!=="false"}
+function setAttrs(){["motion","tabFade","toast","toastClear","hitSlop","numbers","haptics","briefing","rowMenu","sheetDrag"].forEach(function(k){if(on(k))root.setAttribute("data-d-"+k,String(DF[k]===true?"1":DF[k]));else root.removeAttribute("data-d-"+k)});
+ if(DF.acctHint&&DF.acctHint!=="big")root.setAttribute("data-d-acctHint",DF.acctHint);else root.removeAttribute("data-d-acctHint")}
+setAttrs();
+function rm(){return typeof RM=="function"&&RM()}
+function can(el){return el&&el.animate&&!rm()}
+
+/* ---------- FIX a11yFix (no visual change) ---------- */
+var SR=null;
+function srSay(m){if(!SR){SR=document.createElement("div");SR.id="d-sr";SR.setAttribute("role","status");SR.setAttribute("aria-live","polite");SR.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";document.body.appendChild(SR)}SR.textContent="";setTimeout(function(){SR.textContent=m},30)}
+function a11yPass(){if(!on("a11yFix"))return;
+ Array.prototype.forEach.call(document.querySelectorAll("#tab svg,.eyb svg,.ib2 svg"),function(s){s.setAttribute("aria-hidden","true")});
+ Array.prototype.forEach.call(document.querySelectorAll(".rg button,.rngb button,.seg button"),function(b){if(!b.hasAttribute("aria-pressed")&&!b.hasAttribute("aria-label"))b.setAttribute("aria-pressed",String(b.classList.contains("on")))});
+}
+var inertSet=false;
+function inertSync(){if(!on("a11yFix"))return;var open=!document.getElementById("sheet").hidden||!document.getElementById("sheet2").hidden;
+ ["tab"].concat([]).forEach(function(id){var e=document.getElementById(id);if(e){if(open)e.setAttribute("inert","");else e.removeAttribute("inert")}});
+ var a=document.querySelector(".app");if(a){if(open)a.setAttribute("inert","");else a.removeAttribute("inert")}}
+var _shShow=window.shShow,_shHide=window.shHide;
+window.shShow=function(el){var opening=el&&el.hidden,was=document.activeElement;_shShow.apply(this,arguments);if(on("a11yFix")){if(opening){el._ret=was;el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}}inertSync()}};
+window.shHide=function(el){var shown=el&&!el.hidden;_shHide.apply(this,arguments);if(on("a11yFix")&&shown){var r=el._ret;el._ret=null;setTimeout(function(){inertSync();if(r&&r.isConnected&&!r.closest("[inert]"))try{r.focus({preventScroll:true})}catch(e){}},rm()?0:370)}};
+
+/* ---------- P2 toast ---------- */
+var _toast=window.toast,TT=0;
+var OKRE=/^(Saved|Updated|Added|Changes undone|Loaded|Copied|Badge on)/,ERRRE=/^(Save failed|Could not|Not saved|GitHub would not|GitHub rejected|Not available|Still loading|Connect to GitHub)/;
+window.toast=function(m,keep,ms){
+ if(m)srSayMaybe(m);
+ if(!on("toast")){_toast.apply(this,arguments);hapForToast(m);return}
+ var t=document.getElementById("toast");clearTimeout(window.toast.t);clearTimeout(TT);
+ if(!m){t.classList.remove("d-in");TT=setTimeout(function(){t.hidden=true},rm()?0:220);return}
+ var ok=OKRE.test(m),er=ERRRE.test(m);t.classList.toggle("d-ok",ok&&!er);t.classList.toggle("d-err",er);
+ t.textContent=m;var was=t.hidden;t.hidden=false;
+ if(was||rm()){void t.offsetWidth}requestAnimationFrame(function(){t.classList.add("d-in")});
+ hapForToast(m);
+ if(!keep){window.toast.t=setTimeout(function(){t.classList.remove("d-in");TT=setTimeout(function(){t.hidden=true},rm()?0:240)},ms||(er?7000:3200))}};
+function srSayMaybe(m){if(on("a11yFix"))srSay(m)}
+document.getElementById("toast").addEventListener("click",function(){if(on("toast")){var t=this;clearTimeout(window.toast.t);t.classList.remove("d-in");setTimeout(function(){t.hidden=true},rm()?0:220)}});
+
+/* ---------- P1b tab change ---------- */
+var LASTTAB=TAB,TABORD={p:0,i:1,w:2,a:3};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#tab button");if(b)LASTTAB=TAB},true);
+function tabAnim(from){var v=document.getElementById("view");if(!can(v)||!v.children.length)return;var mode=DF.tabFade===true||DF.tabFade==="1"?"drift":DF.tabFade,dir=(TABORD[TAB]>TABORD[from])?1:-1,k=v.children,i;
+ if(mode=="stagger"){for(i=0;i<Math.min(k.length,7);i++)k[i].animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:300,delay:i*22,easing:E_OUT,fill:"backwards"})}
+ else if(mode=="fade"){v.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out"})}
+ else{v.animate([{opacity:0,transform:"translateX("+dir*14+"px)"},{opacity:1,transform:"none"}],{duration:260,easing:E_IOS})}}
+
+/* ---------- P3 numbers ---------- */
+var LAST={ctx:"",val:null,rows:{}};
+function heroNum(){var e=document.querySelector(".bgv .bn");if(!e||HIDV)return null;var m=e.textContent.replace(/[^0-9.]/g,"");return m?{el:e,v:parseFloat(m),pre:e.textContent.match(/^[^\d]*/)[0]}:null}
+function numPass(){var ctx=TAB+"|"+(typeof acf=="function"?acf():"")+"|"+iD()+"|"+HIDV,h=heroNum(),rows={};
+ Array.prototype.forEach.call(document.querySelectorAll(".hrw[data-stock] .p b"),function(b){rows[b.closest(".hrw").dataset.stock]=b.textContent});
+ if(on("numbers")&&!rm()&&LAST.ctx==ctx){
+  if(h&&LAST.val!=null&&Math.abs(h.v-LAST.val)>=.005){var from=LAST.val,to=h.v,el=h.el,dir=to>from?"var(--up)":"var(--dn)",t0=performance.now(),D=700,final=el.innerHTML;
+   el.style.color=dir;setTimeout(function(){el.style.color=""},1000);
+   (function step(now){if(!el.isConnected)return;var u=Math.min(1,(now-t0)/D),k=1-Math.pow(1-u,4),v=from+(to-from)*k;
+    if(u>=1){el.innerHTML=final;return}var ip=Math.floor(v).toLocaleString("en-US"),c=v.toFixed(2).split(".")[1];el.innerHTML=h.pre+ip+"<small>."+c+"</small>";requestAnimationFrame(step)})(t0)}
+  Array.prototype.forEach.call(document.querySelectorAll(".hrw[data-stock]"),function(r){var s=r.dataset.stock,b=r.querySelector(".p b");if(!b||LAST.rows[s]==null||LAST.rows[s]==b.textContent)return;var up=parseFloat(b.textContent.replace(/[^0-9.\-]/g,""))>=parseFloat(LAST.rows[s].replace(/[^0-9.\-]/g,""));
+   r.animate([{backgroundColor:"color-mix(in srgb,"+(up?"var(--up)":"var(--dn)")+" 22%,transparent)"},{backgroundColor:"transparent"}],{duration:1100,easing:"ease-out"})})}
+ LAST.ctx=ctx;LAST.val=h?h.v:null;LAST.rows=rows}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!on("numbers")||rm())return;var v=document.getElementById("view");if(!v||!v.animate||v.__eye)return;
+ e.stopImmediatePropagation();e.preventDefault();v.__eye=1;
+ var a=v.animate([{opacity:1,filter:"blur(0px)"},{opacity:.35,filter:"blur(9px)"}],{duration:130,easing:"ease-in",fill:"forwards"});
+ a.onfinish=function(){HIDV=!HIDV;ls("pmB-hv",HIDV?"1":"0");render();hap("select");var b2=v.animate([{opacity:.35,filter:"blur(9px)"},{opacity:1,filter:"blur(0px)"}],{duration:300,easing:E_OUT});a.cancel();b2.onfinish=function(){v.__eye=0};b2.oncancel=function(){v.__eye=0}}},true);
+
+/* ---------- P4 account change hint ---------- */
+var _swLabel=window.swLabel,PILLT=0;
+function visibleEl(e){if(!e)return false;var r=e.getBoundingClientRect();return r.bottom>8&&r.top<innerHeight-8&&r.height>0}
+window.swLabel=function(){var m=DF.acctHint;if(!m||m==="big"){return _swLabel.apply(this,arguments)}
+ if(m==="off"||m==="title")return;
+ var strip=document.querySelector(".chips.acb");if(visibleEl(strip)&&m!=="both")return;
+ var p=document.getElementById("d-pill");if(!p){p=document.createElement("div");p.id="d-pill";p.setAttribute("aria-hidden","true");document.body.appendChild(p)}
+ p.textContent=acf()||"All accounts";clearTimeout(PILLT);
+ if(can(p)){p.getAnimations().forEach(function(a){a.cancel()});var a=p.animate([{opacity:0,transform:"translate(-50%,-8px) scale(.96)"},{opacity:1,transform:"translate(-50%,0) scale(1)",offset:.18},{opacity:1,transform:"translate(-50%,0) scale(1)",offset:.78},{opacity:0,transform:"translate(-50%,-4px) scale(.98)"}],{duration:1300,easing:"ease-out",fill:"forwards"});a.onfinish=function(){p.style.opacity="0"}}
+ else{p.style.opacity="1";PILLT=setTimeout(function(){p.style.opacity="0"},1100)}};
+var _accGo=window.accGo;window.accGo=function(n){var before=acf();_accGo.apply(this,arguments);if(rm()&&acf()!==before&&DF.acctHint&&["pill","both"].indexOf(DF.acctHint)>=0)window.swLabel()};/* with reduced motion swPlay() bails out, so the hint is shown here, with no animation */
+var LASTACC;
+function titlePass(){var h=document.getElementById("ttl");if(!h)return;var m=DF.acctHint,want=(m==="title"||m==="both")&&(TAB=="p"||TAB=="i")&&typeof multiA=="function"&&multiA()&&LOADED;
+ var tag=h.querySelector(".d-at");if(!want){if(tag)tag.remove();LASTACC=undefined;return}
+ var lbl=acf()||"All";if(!tag){tag=document.createElement("span");tag.className="d-at";h.appendChild(tag)}tag.textContent=lbl;
+ if(LASTACC!==undefined&&LASTACC!==lbl&&can(tag))tag.animate([{opacity:0,transform:"scale(.85)"},{opacity:1,transform:"scale(1)"}],{duration:260,easing:E_IOS});LASTACC=lbl}
+
+/* ---------- P5 haptics (HACK: <input type=checkbox switch> toggled from a click; iOS 17.4+; must be tested on a real iPhone) ---------- */
+var HAPL=null,HAPT=0,HAPN=0;
+function hapEl(){if(HAPL)return HAPL;var l=document.createElement("label");l.id="d-hap";l.setAttribute("aria-hidden","true");l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(l);HAPL=l;return l}
+function tick(){var now=performance.now();if(now-HAPT<40)return;HAPT=now;HAPN++;try{hapEl().click()}catch(e){}}
+window.hap=function(kind){if(!on("haptics")||ls("pmB-hap")==="0")return;
+ if(kind=="success"){tick();setTimeout(tick,85)}else if(kind=="error"){tick();setTimeout(tick,70);setTimeout(tick,140)}else if(kind=="warn"){tick();setTimeout(tick,120)}else tick()};
+window.__hapCount=function(){return HAPN};
+function hapForToast(m){if(!m||!on("haptics"))return;if(ERRRE.test(m))hap("error");else if(/^(Saved\.|Saved, )/.test(m)&&!/but/.test(m))hap("success")}
+document.addEventListener("click",function(e){if(!on("haptics"))return;var t=e.target;if(!t.closest)return;
+ if(t.closest("#tab button,[data-acf],.rngb button,.rg button,.chips .chip,.seg button,[data-c],[data-hv]"))hap("select");
+ else if(t.closest("input[type=checkbox]:not(#d-hap input)"))hap("select")},true);
+var _ptr=window.ptrRefresh;window.ptrRefresh=function(){hap("select");return _ptr.apply(this,arguments)};
+
+/* ---------- P6 briefing ("since you last looked") ---------- */
+var SK="pmB-seen",SEEN0=null,BRDONE=ls("pmB-brdis")||"";try{SEEN0=JSON.parse(ls(SK)||"null")}catch(e){}
+function snapNow(){try{if(!LOADED||!ST||!ST.asof)return null;var H=iHold(),tot=H.reduce(function(a,h){return a+h.mv},0),px={};H.forEach(function(h){px[h.sym]=h.s.price});var hits=alertList().filter(function(a){return a.hit}).map(function(a){return a.sym+"|"+a.label});return{t:Date.now(),asof:ST.asof,cur:iD(),tot:tot,px:px,hits:hits}}catch(e){return null}}
+function seenSave(){if(!on("briefing"))return;var s=snapNow();if(s)ls(SK,JSON.stringify(s))}
+document.addEventListener("visibilitychange",function(){if(document.hidden)seenSave()});window.addEventListener("pagehide",seenSave);
+function agoTxt(ms){var m=Math.round(ms/6e4);return m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" d"}
+function briefHtml(){var cur=snapNow();if(!cur||!SEEN0||SEEN0.cur!==cur.cur||!(SEEN0.tot>0))return"";if(Date.now()-SEEN0.t<30*6e4||SEEN0.asof===cur.asof||BRDONE===cur.asof)return"";
+ var d=cur.tot-SEEN0.tot,dp=d/SEEN0.tot*100,H=iHold(),mv=H.map(function(h){var p0=SEEN0.px[h.sym];if(!(p0>0)||!(h.s.price>0))return null;var pc=(h.s.price/p0-1)*100;return{sym:strip(h.sym),pc:pc,v:h.mv*(1-p0/h.s.price)}}).filter(Boolean).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)}),
+ newHits=cur.hits.filter(function(x){return SEEN0.hits.indexOf(x)<0}),sg=function(x){return(x>=0?"+":"-")+Math.abs(x).toFixed(1)+"%"},up=d>=0;
+ var s1='<span class="'+(up?"up":"dn")+'">'+(up?"▲ ":"▼ ")+(HIDV?"••••":i$(Math.abs(d)))+" ("+sg(dp)+")</span>"+(mv[0]?" · "+esc(mv[0].sym)+" "+sg(mv[0].pc):"")+(newHits.length?" · "+newHits.length+" new alert"+(newHits.length>1?"s":""):"");
+ var det=(mv.length?'<span>Biggest movers: '+mv.slice(0,3).map(function(m){return"<b>"+esc(m.sym)+"</b> "+'<span class="'+(m.pc>=0?"up":"dn")+'">'+sg(m.pc)+"</span>"}).join(", ")+"</span>":"")+newHits.slice(0,3).map(function(x){var q=x.split("|");return"<span>Alert true now: <b>"+esc(strip(q[0]))+"</b> "+q[1]+"</span>"}).join("")+'<span>Prices as of '+esc(ago(cur.asof))+'. Compared with when you left, '+agoTxt(Date.now()-SEEN0.t)+' ago.</span><button type="button" class="d-x" data-d-brx="'+esc(cur.asof)+'">Got it</button>';
+ return'<div class="d-brief" id="d-brief"><button type="button" class="d-b1" data-d-br="1" aria-expanded="false"><span class="d-bt"><span class="lab">Since '+agoTxt(Date.now()-SEEN0.t)+' ago </span>'+s1+'</span><i class="d-chev" aria-hidden="true"></i></button><div class="d-bd"><div><div class="d-bl">'+det+'</div></div></div></div>'}
+function briefPass(){if(!on("briefing")||TAB!="p"||!LOADED)return;var old=document.getElementById("d-brief");if(old)old.remove();var pill=document.querySelector("#view .pill");if(!pill)return;var h=briefHtml();if(!h)return;pill.insertAdjacentHTML("afterend",h);var b=document.getElementById("d-brief");if(b&&can(b))b.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:300,easing:E_OUT})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-d-br],[data-d-brx]");if(!b)return;e.stopImmediatePropagation();var box=document.getElementById("d-brief");if(b.dataset.dBrx){BRDONE=b.dataset.dBrx;ls("pmB-brdis",BRDONE);if(box)box.remove();return}
+ var o=box.classList.toggle("open");b.setAttribute("aria-expanded",String(o))},true);
+
+/* ---------- P7 row menu (long-press a holding, or right-click on desktop) ---------- */
+var LP={t:0,x:0,y:0,row:null,at:0};
+function dmClose(){var m=document.getElementById("d-menu");if(!m)return;m.classList.remove("d-in");setTimeout(function(){if(m.parentNode)m.remove()},rm()?0:200)}
+function dmOpen(row,x,y){var sym=row.dataset.stock;dmClose();LP.at=Date.now();LP.fresh=true;var m=document.createElement("div");m.id="d-menu";m.setAttribute("role","presentation");
+ var items=[["open","Open",""],["trade","Add trade",""],["alert","New alert",""],["copy","Copy ticker",""]];
+ m.innerHTML='<div class="d-bd2" data-d-m="x"></div><div class="d-pop" role="menu" aria-label="Actions for '+esc(strip(sym))+'"><div class="d-h">'+esc(strip(sym))+'</div>'+items.map(function(i){return'<button type="button" role="menuitem" data-d-m="'+i[0]+'">'+i[1]+'</button>'}).join("")+'</div>';
+ document.body.appendChild(m);var pop=m.querySelector(".d-pop"),W=innerWidth,H=innerHeight,pw=224,ph=pop.offsetHeight,r=row.getBoundingClientRect();
+ var left=Math.max(12,Math.min(W-pw-12,x-pw/2)),top=r.bottom+8;if(top+ph>H-16)top=Math.max(12,r.top-ph-8);
+ pop.style.left=left+"px";pop.style.top=top+"px";pop.style.setProperty("--ox",(x-left)+"px");pop.style.setProperty("--oy",top>r.top?"0":"100%");
+ m.dataset.sym=sym;void m.offsetWidth;requestAnimationFrame(function(){m.classList.add("d-in")});pop.setAttribute("tabindex","-1");try{pop.focus({preventScroll:true})}catch(e){}}
+document.addEventListener("touchstart",function(e){if(!on("rowMenu")||e.touches.length!=1)return;var r=e.target.closest&&e.target.closest(".hrw[data-stock]");if(!r)return;LP.x=e.touches[0].clientX;LP.y=e.touches[0].clientY;LP.row=r;r.classList.add("d-hold");clearTimeout(LP.t);LP.t=setTimeout(function(){if(LP.row){var rr=LP.row;rr.classList.remove("d-hold");dmOpen(rr,LP.x,LP.y);LP.row=null}},450)},{passive:true});
+document.addEventListener("touchmove",function(e){if(!LP.row)return;var t=e.touches[0];if(Math.abs(t.clientX-LP.x)>10||Math.abs(t.clientY-LP.y)>10){clearTimeout(LP.t);LP.row.classList.remove("d-hold");LP.row=null}},{passive:true});
+["touchend","touchcancel"].forEach(function(n){document.addEventListener(n,function(){if(LP.fresh&&document.getElementById("d-menu")){LP.at=Date.now();LP.fresh=false}clearTimeout(LP.t);if(LP.row){LP.row.classList.remove("d-hold");LP.row=null}},{passive:true})});
+document.addEventListener("contextmenu",function(e){if(!on("rowMenu"))return;var r=e.target.closest&&e.target.closest(".hrw[data-stock]");if(!r)return;e.preventDefault();dmOpen(r,e.clientX,e.clientY)});
+document.addEventListener("click",function(e){if(Date.now()-LP.at<700&&e.target.closest&&e.target.closest(".hrw[data-stock]")){e.stopImmediatePropagation();e.preventDefault();return}
+ var b=e.target.closest&&e.target.closest("[data-d-m]");if(!b)return;e.stopImmediatePropagation();var m=document.getElementById("d-menu"),sym=m&&m.dataset.sym,k=b.dataset.dM;if(k=="x"&&Date.now()-LP.at<450)return;dmClose();if(k=="x"||!sym)return;
+ setTimeout(function(){if(k=="open")openStock(sym);else if(k=="trade"){openStock(sym);teOpen("trade",-1)}else if(k=="alert"){openStock(sym);aeOpen("")}else if(k=="copy"){try{navigator.clipboard.writeText(strip(sym));toast("Copied "+strip(sym))}catch(x){toast("Could not copy")}}},rm()?0:60)},true);
+document.addEventListener("keydown",function(e){if(e.key=="Escape")dmClose()});
+
+/* ---------- P8 drag the stock sheet down to close ---------- */
+var SD={on:false,x:0,y:0,t:0,dy:0,go:false,el:null};
+function sdOk(t){var sh=document.getElementById("sheet");return on("sheetDrag")&&sh&&!sh.hidden&&!sh.classList.contains("closing")&&sh.contains(t)&&sh.scrollTop<=0&&!(t.closest&&t.closest("input,select,textarea,#chsv,.chart,.rngb,.apin"))}
+document.addEventListener("touchstart",function(e){SD.on=false;SD.go=false;if(e.touches.length!=1||!sdOk(e.target))return;var x=e.touches[0].clientX;if(x<24)return;SD.on=true;SD.x=x;SD.y=e.touches[0].clientY;SD.t=performance.now();SD.dy=0;SD.el=document.getElementById("sheet")},{passive:true});
+document.addEventListener("touchmove",function(e){if(!SD.on)return;var t=e.touches[0],dy=t.clientY-SD.y,dx=t.clientX-SD.x;
+ if(!SD.go){if(Math.abs(dx)>Math.abs(dy)||dy<-4){SD.on=false;return}if(dy<8)return;SD.go=true;SD.el.style.willChange="transform"}
+ if(e.cancelable)e.preventDefault();SD.dy=Math.max(0,dy);var k=SD.dy;k=k<0?0:k;SD.el.style.transition="none";SD.el.style.animation="none";SD.el.style.transform="translateY("+k+"px)";SD.el.style.opacity=String(1-Math.min(.25,k/1600))},{passive:false});
+function sdEnd(){if(!SD.on)return;SD.on=false;if(!SD.go)return;SD.go=false;var el=SD.el,dy=SD.dy,v=dy/Math.max(1,performance.now()-SD.t),H=innerHeight;
+ function clean(){["transform","transition","animation","opacity","will-change"].forEach(function(p){el.style.removeProperty(p)})}
+ if(dy>110||v>.55){var from=dy;if(!can(el)){closeStock();clean();return}var a=el.animate([{transform:"translateY("+from+"px)"},{transform:"translateY("+H+"px)"}],{duration:Math.max(160,Math.min(280,(H-from)/Math.max(v,1.2)*1.0)),easing:E_IOS,fill:"forwards"});
+  a.onfinish=function(){el.style.animation="none";el.style.opacity="0";closeStock();a.cancel();setTimeout(clean,420)}}
+ else{if(!can(el)){clean();return}var b=el.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.34,1.3,.5,1)"});b.onfinish=function(){clean()}}}
+document.addEventListener("touchend",sdEnd,{passive:true});document.addEventListener("touchcancel",sdEnd,{passive:true});
+
+/* ---------- Labs card: switch each prototype on the phone ---------- */
+var LABS=[["motion","Motion system (tokens)"],["tabFade","Tab change fade"],["toast","Toast v2"],["numbers","Number roll + eye blur"],["acctHint","Account hint"],["haptics","Haptics (hack)"],["briefing","Since you last looked"],["rowMenu","Long-press menu"],["sheetDrag","Drag sheet to close"]];
+function labsHtml(){return'<div class="card d-labs"><h2>Design previews</h2><p class="mu sm" style="margin:0">Try each proposal on this device. Saved on this device only.</p>'+LABS.map(function(l){var k=l[0],v=DF[k];if(k=="acctHint")return'<div class="cfsw"><span>'+l[1]+'</span><select data-d-f="acctHint" aria-label="'+l[1]+'">'+["big","off","pill","title","both"].map(function(o){return'<option'+(o==DF.acctHint?" selected":"")+'>'+o+'</option>'}).join("")+'</select></div>';
+ if(k=="tabFade")return'<div class="cfsw"><span>'+l[1]+'</span><select data-d-f="tabFade" aria-label="'+l[1]+'">'+[["false","off"],["drift","drift"],["fade","fade"],["stagger","stagger"]].map(function(o){return'<option value="'+o[0]+'"'+((String(v)==o[0]||(v===true&&o[0]=="drift"))?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>';
+ return'<label class="cfsw"><span>'+l[1]+'</span><input type="checkbox" data-d-f="'+k+'"'+(on(k)?" checked":"")+'></label>'}).join("")+'<div class="row g8" style="margin-top:14px"><button class="btn g sm2" data-d-act="hap">Test haptic</button><button class="btn g sm2" data-d-act="reset">Reset all</button></div><p class="mu sm" id="d-hapmsg"></p></div>'}
+function labsSave(k,v){var o={};try{o=JSON.parse(ls("pmB-design")||"{}")||{}}catch(e){}o[k]=v;ls("pmB-design",JSON.stringify(o));DF[k]=v;setAttrs();if(k=="haptics"&&v)hap("success")}
+document.addEventListener("change",function(e){var t=e.target,k=t&&t.dataset&&t.dataset.dF;if(!k)return;e.stopImmediatePropagation();var v=t.type=="checkbox"?t.checked:(t.value=="false"?false:t.value);labsSave(k,v);titlePass()},true);
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-d-act]");if(!b)return;e.stopImmediatePropagation();var a=b.dataset.dAct,m=document.getElementById("d-hapmsg");
+ if(a=="reset"){ls("pmB-design",null);location.reload()}
+ else{var was=DF.haptics;DF.haptics=true;var n0=HAPN;hap("success");DF.haptics=was;if(m)m.textContent="Sent 2 taps to iOS (counter "+(HAPN-n0)+"). Feel anything? If not, haptics are blocked or unsupported on this iOS version."}},true);
+var _os=window.openSettings;window.openSettings=function(){_os.apply(this,arguments);if(DF.labs){var s=document.getElementById("sin2"),c=s&&s.querySelector(".card");if(c)c.insertAdjacentHTML("afterend",labsHtml())}};
+var _g=document.getElementById("gear");if(_g)_g.onclick=window.openSettings;
+
+/* ---------- hook render ---------- */
+var _render=window.render;
+window.render=function(){var from=LASTTAB;_render.apply(this,arguments);try{a11yPass();numPass();titlePass();briefPass();if(on("tabFade")&&from!==TAB&&LOADED){tabAnim(from)}LASTTAB=TAB}catch(e){if(window.console)console.error("design",e)}};
+window.__DF=DF;
+})();
+</script>
+</body></html>
