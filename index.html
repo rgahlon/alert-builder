@@ -1366,13 +1366,13 @@ var SWDRAG=false,SWS=null;
 function swPlay(){var d=ACDIR,g=SWG;ACDIR=0;SWG=null;if(!d||!g||RM()||dsk())return;var v=$("view");if(!v||!v.animate)return;var k=v.children,f=-1,i;for(i=0;i<k.length;i++)if(!swSkip(k[i])){f=i;break}if(f<0)return;
  var w=document.createElement("div");w.className="swnew";v.insertBefore(w,k[f]);while(w.nextSibling)w.appendChild(w.nextSibling);
  v.classList.add("swing");try{Array.prototype.forEach.call(v.querySelectorAll(".hlx"),function(q){q.classList.remove("hlx")})}catch(e){}
- var W=document.documentElement.clientWidth,Wv=v.clientWidth,H=w.offsetHeight,T=DFX("motion")?340:450,E=DFX("motion")?"cubic-bezier(.32,.72,0,1)":"cubic-bezier(.4,0,.2,1)"/*DESIGN motion*/,done=false;
+ var vr0=v.getBoundingClientRect(),Z=(v.offsetWidth&&vr0.width/v.offsetWidth)||1,pb=document.createElement("div");pb.style.cssText="position:fixed;left:0;right:0;top:0;height:0;visibility:hidden;pointer-events:none";document.body.appendChild(pb);var W=pb.offsetWidth||document.documentElement.clientWidth;pb.remove();var WV=window.innerWidth||document.documentElement.clientWidth,Wv=v.clientWidth,H=w.offsetHeight,T=DFX("motion")?340:450,E=DFX("motion")?"cubic-bezier(.32,.72,0,1)":"cubic-bezier(.4,0,.2,1)"/*DESIGN motion*/,done=false;
  /* old and new page sit side by side in ONE strip and the strip is the only thing that moves (one layer, no tearing) */
- var row=document.createElement("div");row.className="swrow";var L=Math.max(0,v.getBoundingClientRect().left),R=Math.max(0,W-Wv-L);row.style.cssText="display:flex;align-items:flex-start;flex:none;gap:0;width:"+(2*W)+"px;margin-left:-"+L+"px;height:"+H+"px;will-change:transform";
- g.style.cssText="position:relative;left:auto;right:auto;top:auto;flex:none;box-sizing:border-box;width:"+W+"px;padding:0 "+R+"px 0 "+L+"px;height:"+H+"px;overflow-y:clip;overflow-x:visible";w.style.cssText="flex:none;box-sizing:border-box;width:"+W+"px;padding:0 "+R+"px 0 "+L+"px";
+ var row=document.createElement("div");row.className="swrow";var L=Math.max(0,vr0.left/Z),R=Math.max(0,W-Wv-L);row.style.cssText="display:flex;align-items:flex-start;flex:none;gap:0;width:"+(2*W)+"px;margin-left:-"+L+"px;height:"+H+"px;will-change:transform";
+ g.style.cssText="position:relative;left:auto;right:auto;top:auto;flex:none;box-sizing:border-box;width:"+W+"px;padding:0 "+R+"px 0 "+L+"px;height:"+H+"px;overflow:visible";w.style.cssText="flex:none;box-sizing:border-box;width:"+W+"px;padding:0 "+R+"px 0 "+L+"px";
  v.style.clipPath="inset(-4000px -"+R+"px -4000px -"+L+"px)";v.insertBefore(row,w);if(d>0){row.appendChild(g);row.appendChild(w)}else{row.appendChild(w);row.appendChild(g)}
  function fin(){if(done)return;done=true;try{while(w.firstChild)v.insertBefore(w.firstChild,row);row.remove()}catch(e){}if(g.parentNode)g.remove();v.classList.remove("swing");v.style.clipPath="";v.style.filter="";v.style.opacity="";v.style.transform=""}
- if(SWDRAG){SWS={row:row,d:d,W:W,v:v,fin:fin,p:0};row.style.transform=d>0?"none":"translateX("+(-W)+"px)";return}
+ if(SWDRAG){SWS={row:row,d:d,W:W,V:WV,v:v,fin:fin,p:0};row.style.transform=d>0?"none":"translateX("+(-W)+"px)";return}
  try{
   var a=row.animate(d>0?[{transform:"none"},{transform:"translateX("+(-W)+"px)"}]:[{transform:"translateX("+(-W)+"px)"},{transform:"none"}],{duration:T,easing:E,fill:"forwards"});
   a.onfinish=fin;a.oncancel=fin;setTimeout(fin,T+250)
@@ -1390,11 +1390,11 @@ function swEnd(cancel){var s=SWS,v=$("view");if(SW.edge||!s){if(v){v.style.trans
  var tw=-SW.vx*s.d,go=!cancel&&(s.p>.42||(tw>.45&&s.p>.08));SWS.busy=true;
  swTween(s.p,go?1:0,go?260:300,function(){var sv=SWS;SWS=null;sv.fin();if(go){ls("pmB-acf",ACF);swLabel()}else{ACDIR=0;ACF=SW.from;ACANIM=true;render()}})}
 function swMove(e){if(!SW.on||SW.mode==2||SW.mode==3||SW.ts===e.timeStamp)return;SW.ts=e.timeStamp;var c=e.touches[0],mx=c.clientX-SW.x,my=c.clientY-SW.y,now=performance.now();
- if(SW.mode==0){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){if(RM()){SW.mode=3;return}SW.mode=1;SW.vx=0;swBegin(mx<0?1:-1);SW.lx=c.clientX;SW.lt=performance.now();if(e.cancelable)e.preventDefault();if(SWS)swPos(SWS.d>0?-mx/SWS.W:mx/SWS.W);return}else{if(Math.abs(my)>10)SW.mode=2;return}}
+ if(SW.mode==0){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){if(RM()){SW.mode=3;return}SW.mode=1;SW.vx=0;swBegin(mx<0?1:-1);SW.lx=c.clientX;SW.lt=performance.now();if(e.cancelable)e.preventDefault();if(SWS)swPos(SWS.d>0?-mx/SWS.V:mx/SWS.V);return}else{if(Math.abs(my)>10)SW.mode=2;return}}
  if(e.cancelable)e.preventDefault();
  SW.vx=SW.vx*.5+.5*((c.clientX-SW.lx)/Math.max(1,now-SW.lt));SW.lx=c.clientX;SW.lt=now;
  if(SW.edge||!SWS){var v=$("view");if(v){v.style.transition="none";v.style.transform="translateX("+(mx*.25)+"px)"}return}
- swPos(SWS.d>0?-mx/SWS.W:mx/SWS.W)}
+ swPos(SWS.d>0?-mx/SWS.V:mx/SWS.V)}
 document.addEventListener("touchmove",swMove,{passive:false});
 function swUp(e){if(!SW.on)return;SW.on=false;swUnbind();var m=SW.mode;if(m==1){swEnd(false);return}if(m!=3)return;var c=e.changedTouches[0],dx=c.clientX-SW.x,dy=c.clientY-SW.y;if(Date.now()-SW.t>700)return;if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.7)return;accStep(dx<0?1:-1)}
 function swCan(){if(SW.on&&SW.mode==1)swEnd(true);SW.on=false;swUnbind()}
@@ -1438,7 +1438,7 @@ document.addEventListener("change",function(e){var el=e.target;if(!el||!el.hasAt
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-24 11:30";
+var APPV="2026-12-24 12:25";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+APPV+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 function updCheck(){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
  fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var x=/var APPV="([^"]+)"/.exec(t),l2=$("appl"),m2=$("updm"),g2=document.querySelector('[data-upd="go"]');if(!l2)return;if(!x){l2.textContent="unknown";if(m2)m2.textContent="Could not read the live file's version.";return}
