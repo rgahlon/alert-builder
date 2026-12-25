@@ -41,6 +41,7 @@ button,input,select{font:inherit;color:inherit}button{border:0;background:none;c
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 a{color:inherit}
 .app{max-width:calc(520px / var(--tz,1));margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right)) 130px max(16px,env(safe-area-inset-left))}
+@media (max-width:999px){.app{min-height:calc(100vh + 2px);min-height:calc(100lvh + 2px)}}
 @media (min-width:900px){.app{max-width:760px}}
 @media (min-width:1000px){.app{max-width:1280px}.app #view.nw{max-width:560px;margin:0 auto}.sheet{overflow-x:hidden}.sheet #sin{max-width:1280px}
 .dcols,.acols,.scols{display:grid;gap:0 28px;align-items:start}.dcols{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.acols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 24px}.scols{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
@@ -1503,7 +1504,7 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-25 00:40";
+var APPV="2026-12-25 10:20";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+APPV+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 function updCheck(){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
  fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var x=/var APPV="([^"]+)"/.exec(t),l2=$("appl"),m2=$("updm"),g2=document.querySelector('[data-upd="go"]');if(!l2)return;if(!x){l2.textContent="unknown";if(m2)m2.textContent="Could not read the live file's version.";return}
