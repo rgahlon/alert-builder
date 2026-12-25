@@ -195,10 +195,10 @@ button:active:not(:disabled),.btn:active,[data-ap]:active{transform:scale(.97);f
 .chs:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.chs{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}.chs button{pointer-events:none}.chs::after{content:"";position:absolute;inset:-12px -10px;border-radius:22px}
 .top2{margin-bottom:8px}.top2:has(+ .xsw){margin-bottom:0}.top2 .ta .hp{line-height:1}.top2 .ta .xcp{margin-top:5px}.xsw{margin:8px 0}
 .xst{justify-content:center}.xtm{margin-left:6px}
-.cmp{padding-top:16px;padding-bottom:16px}.cm-h{margin-top:0!important;min-height:0!important;padding:0!important}.cm-h input{margin:0}.cm-h h2{margin:0}.cmi{display:flex;align-items:center;gap:6px;margin-top:4px;padding:8px 0 2px;color:var(--mu);font:600 14px/1 inherit;font-family:inherit;background:none;border:0;width:100%;text-align:left;min-height:0}.cmi svg{transition:transform .25s cubic-bezier(.32,.72,0,1)}.cmi[aria-expanded=true] svg{transform:rotate(180deg)}
+.cmp{padding-top:14px;padding-bottom:12px}.cm-h{margin:0!important;min-height:30px!important;padding:0!important;position:relative}.cm-h::after{content:"";position:absolute;inset:-8px 0}.cm-h input{margin:0!important;min-height:0!important;accent-color:var(--ac)}.cm-h h2{margin:0}.cmi{display:flex;align-items:center;gap:6px;margin-top:0;padding:2px 0 0;color:var(--mu);font:600 14px/1 inherit;font-family:inherit;background:none;border:0;width:100%;text-align:left;min-height:0}.cmi svg{transition:transform .25s cubic-bezier(.32,.72,0,1)}.cmi[aria-expanded=true] svg{transform:rotate(180deg)}
 .cmm{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.32,.72,0,1)}.cmm.open{grid-template-rows:1fr}.cmm>div{overflow:hidden}.cmm p{margin:10px 0 0}
 .prvt h2{display:flex;align-items:center;justify-content:flex-start;gap:10px}.prvt h2 svg{flex:none;color:var(--ac)}
-#sheet.swp #sin{transform:translateX(var(--sx,0px));will-change:transform}#sheet.swa #sin{transition:transform .26s cubic-bezier(.32,.72,0,1)}
+
 </style></head><body>
 <script>
 /* ===== opening animation (cold start from the Home Screen) ===== */
@@ -888,7 +888,7 @@ function SGT(key,opts,val){return'<div class="seg full" role="group">'+opts.map(
 var RDO=[["down","Round down"],["up","Round up"],["near","Round to nearest"],["keep","Keep the fraction"]];
 function trackedList(H){var held={};H.forEach(function(x){held[x.sym]=1});var L=S.t.filter(function(t){return !held[t.sym.toUpperCase()]});if(!L.length)return"";
  return'<h2 style="margin-top:24px">Not holding yet <span>'+L.length+'</span></h2><div class="list">'+L.map(function(t){var c=pcalc(t.pos),n=t.ls.filter(function(x){return x.on}).length,tr=t.pos.trades&&t.pos.trades.length;
-  return'<button class="hrw" data-stock="'+esc(t.sym.toUpperCase())+'">'+icn(t.sym,"--oth")+'<div class="mid"><div class="s">'+esc(strip(t.sym))+'</div><div class="n">'+(c.sh>0?"Waiting for a price":tr?"No shares held now":"No trades yet")+' · '+n+' alert'+(n==1?"":"s")+'</div></div><div class="sp"></div><span class="mu">›</span></button>'}).join("")+'</div>'}
+  return'<button class="hrw" data-nh="1" data-stock="'+esc(t.sym.toUpperCase())+'">'+icn(t.sym,"--oth")+'<div class="mid"><div class="s">'+esc(strip(t.sym))+'</div><div class="n">'+(c.sh>0?"Waiting for a price":tr?"No shares held now":"No trades yet")+' · '+n+' alert'+(n==1?"":"s")+'</div></div><div class="sp"></div><span class="mu">›</span></button>'}).join("")+'</div>'}
 /* ----- trades card ----- */
 function trRow(t,r,p,u,tag){var ix=p.trades.indexOf(t),tg=tag?'<span class="ich" style="margin-left:8px;vertical-align:1px">'+tag+'</span>':'';
  if(r.split)return'<button class="al trb" data-te="edit|'+ix+'"><div><b><span class="ich i" style="margin:0 8px 0 0">Split</span></b><div class="mu sm">'+esc(t.date)+' · '+esc(splitTxt(t))+'</div></div><div class="row g8"><span class="mu">'+n4(r.sh)+' held</span><span class="chev2">›</span></div></button>';
@@ -932,7 +932,9 @@ function teDel(){var t=tOf(TE.sym),p=t.pos;if(!TE.cf){TE.cf=1;openStock(SEL);teH
 function big1(v){var s=big(v);return s.replace(/(\d+)\.(\d)\d(?=[A-Za-z]|$)/,'$1.$2')}
 function RN(v){return v>=100?Math.round(v).toLocaleString():fmtn(v)}
 var RATE={strong_buy:'Strong buy',buy:'Buy',hold:'Hold',underperform:'Underperform',sell:'Sell',strong_sell:'Strong sell'};
-function openStock(sym){if($("sheet").hidden)STL=stList();document.documentElement.dataset.gt="s";navOpen("s");var U=String(sym).toUpperCase(),t=tOf(U);if(!t){closeStock();return}if(TE&&TE.sym!=U)TE=null;if(AE&&AE.sym!=U)AE=null;SEL=U;var sh=$("sheet"),sc=sh.hidden?0:sh.scrollTop,H=iHoldAll(),h=H.filter(function(x){return x.sym==U})[0],s=ST&&ST.symbols&&ST.symbols[U]||null,inf=(s&&s.info)||{},p=t.pos,u=p.cur||"USD",cu=quoteCur(t)=="USD"?"$":"C$",hasPx=s&&s.price!=null;
+function openStock(sym){if($("sheet").hidden)STL=stList(sym);document.documentElement.dataset.gt="s";navOpen("s");var U=String(sym).toUpperCase(),t=tOf(U);if(!t){closeStock();return}if(TE&&TE.sym!=U)TE=null;if(AE&&AE.sym!=U)AE=null;SEL=U;var sh=$("sheet"),sc=sh.hidden?0:sh.scrollTop,r=stHtml(U);if(!r){closeStock();return}
+ $("sin").innerHTML=r.o;shShow(sh);sh.scrollTop=sc;document.body.classList.add("lock");deskS();chInit(r.t,r.s);lgFx(U)}
+function stHtml(U){var t=tOf(U);if(!t)return null;var H=iHoldAll(),h=H.filter(function(x){return x.sym==U})[0],s=ST&&ST.symbols&&ST.symbols[U]||null,inf=(s&&s.info)||{},p=t.pos,u=p.cur||"USD",cu=quoteCur(t)=="USD"?"$":"C$",hasPx=s&&s.price!=null;
  var o='<div class="sgl" aria-hidden="true"><i class="sglw"></i><div class="sem"><i></i></div></div><div class="row"><button class="back" data-close="1">← Back</button><div class="tr2"><button class="ib2" data-lock="1" aria-pressed="'+(UNL=="s")+'" aria-label="'+(UNL=="s"?"Layout is unlocked. Press to lock.":"Layout is locked. Press to unlock.")+'">'+lkIco(UNL=="s")+'</button></div></div><div class="row top2"><div class="sgrp">'+icn(U,"--oth")+'<div><div class="hs">'+esc(strip(U))+'</div><div class="lab">'+esc(inf.name||"")+'</div></div></div><div class="ta">'+(hasPx?'<div class="hp">'+cu+fmtn(s.price)+'</div>'+xcHtml(s,inf,cu):'<div class="mu">No price yet</div>')+'</div></div>'+(hasPx?xtHtml(s,cu):"");
  var CHC=UNL=="s"?(chPrep(t,s)?"x":""):chCard(t,s),DETS="",POS="";
  if(hasPx){var rng=inf.hi52!=null&&inf.lo52!=null&&inf.hi52>inf.lo52?(s.price-inf.lo52)/(inf.hi52-inf.lo52)*100:null,dr=inf.high!=null&&inf.low!=null&&inf.high>inf.low?(s.price-inf.low)/(inf.high-inf.low)*100:null,earn=inf.earnings?Math.round((new Date(inf.earnings+"T00:00:00")-new Date())/864e5):null;
@@ -951,7 +953,7 @@ function openStock(sym){if($("sheet").hidden)STL=stList();document.documentEleme
  var AF=AE&&AE.sym==U?AE:null,al=t.ls.map(function(x){if(!x.on)return{id:x.id,label:phr(x),chip:'<span class="ich">Paused</span>',sub:"",off:1};var a=aStat(t,s,x);return{id:x.id,label:phr(x),chip:a.chip,sub:a.sub,hit:a.state=="hit"}}),np=sellRows(t,s),nOn=t.ls.filter(function(x){return x.on}).length+np.filter(function(x){return!x.off}).length;
  var ALC='<div class="card"><div class="row"><h2 class="m0">Alerts</h2><span class="mu sm">'+nOn+' on</span></div>'+((al.length||np.length)?al.map(function(a){if(AF&&AF.id==a.id)return aeForm(t,AF);return'<button class="al trb'+(a.hit?" hit":"")+(a.off?" bad":"")+'" data-ae="edit|'+a.id+'"><div><b>'+a.label+'</b>'+(a.sub?'<div class="mu sm">'+a.sub+'</div>':"")+'</div><div class="row g8">'+a.chip+'<span class="chev2">\u203a</span></div></button>'}).join("")+np.map(function(a){if(AF&&AF.id==a.id)return aeForm(t,AF);return'<button class="al trb'+(a.hit?" hit":"")+(a.off?" bad":"")+'" data-ae="edit|'+a.id+'"><div><b>'+a.label+'</b>'+(a.sub?'<div class="mu sm">'+a.sub+'</div>':"")+'</div><div class="row g8">'+a.chip+'<span class="chev2">\u203a</span></div></button>'}).join(""):(AF&&!AF.id?"":'<p class="mu">No alerts for this stock yet.</p>'))+(AF&&!AF.id?aeForm(t,AF):'<button class="btn g wide" data-ae="new">+ Alert</button>')+nfBlock(t)+'</div>';
  o+=layS(CHC,DETS,POS,acctCard(t),ALC,tradesCard(t));
- $("sin").innerHTML=o;shShow(sh);sh.scrollTop=sc;document.body.classList.add("lock");deskS();chInit(t,s);lgFx(U)}
+ return{o:o,t:t,s:s}}
 /* ----- price chart ----- */
 var CH={r:"1Y",on:{trades:1,avg:1,alert:1,s20:0,s50:0,s100:0,s200:0,vol:1,rsi:1},open:false,hv:null},CHD=null,CHK="pmB-ch";
 try{var _q=JSON.parse(ls(CHK)||"null");if(_q){if(_q.r)CH.r=_q.r;if(_q.on)Object.assign(CH.on,_q.on)}}catch(e){}
@@ -1434,27 +1436,32 @@ document.addEventListener("touchend",swUp,{passive:true});document.addEventListe
 document.addEventListener("keydown",function(e){if((e.key=="Enter"||e.key==" ")&&e.target.classList&&e.target.classList.contains("chs")){e.preventDefault();e.target.click()}});
 /* ===== swipe between stocks (open stock card) ===== */
 var STL=[],STS={on:false},STG=false;
-function stList(){var a=[];Array.prototype.forEach.call(document.querySelectorAll("#view [data-stock]"),function(r){var y=String(r.dataset.stock).toUpperCase();if(a.indexOf(y)<0)a.push(y)});return a}
+function stGrp(r){return TAB=="w"?"w":r.dataset.nh=="1"?"n":"h"}
+function stList(sym){var u=String(sym||"").toUpperCase(),rows=Array.prototype.slice.call(document.querySelectorAll("#view [data-stock]")),g=null,a=[];rows.forEach(function(r){if(g==null&&String(r.dataset.stock).toUpperCase()==u)g=stGrp(r)});if(g==null)return[];rows.forEach(function(r){if(stGrp(r)!=g)return;var y=String(r.dataset.stock).toUpperCase();if(a.indexOf(y)<0)a.push(y)});return a}
 function stOk(){return!STG&&!!SEL&&!$("sheet").hidden&&$("sheet2").hidden&&!TE&&!AE&&UNL!="s"&&!dsk()&&!$("pinov")&&!document.getElementById("d-menu")&&STL.length>1&&STL.indexOf(SEL)>=0}
-function stClear(sh){sh.classList.remove("swa","swp");sh.style.removeProperty("--sx")}
-function stGo(dir,fromDx){var n=STL.indexOf(SEL)+dir;if(n<0||n>=STL.length||STG)return;var sh=$("sheet"),W=document.documentElement.clientWidth;
- if(RM()){openStock(STL[n]);sh.scrollTop=0;return}
- STG=true;sh.classList.add("swp");if(fromDx==null){sh.style.setProperty("--sx","0px");void sh.offsetWidth}sh.classList.add("swa");sh.style.setProperty("--sx",(-dir*W)+"px");
- setTimeout(function(){sh.classList.remove("swa");openStock(STL[n]);sh.scrollTop=0;sh.classList.add("swp");sh.style.setProperty("--sx",(dir*W)+"px");void sh.offsetWidth;sh.classList.add("swa");sh.style.setProperty("--sx","0px");
-  setTimeout(function(){stClear(sh);STG=false},270)},240)}
+var STN=null;
+function stMk(dir){var n=STL.indexOf(SEL)+dir,sh=$("sheet"),si=$("sin"),W=document.documentElement.clientWidth;if(n<0||n>=STL.length)return{edge:true,dir:dir,W:W,q:0,n:-1};var r,c0=CHD;try{r=stHtml(STL[n])}finally{CHD=c0}if(!r)return{edge:true,dir:dir,W:W,q:0,n:-1};
+ var el=document.createElement("div");el.className="in stn";el.setAttribute("aria-hidden","true");el.innerHTML=r.o.replace(/ id="/g,' data-i="').replace(/ for="/g,' data-f="');
+ el.style.cssText="position:absolute;left:"+si.offsetLeft+"px;top:"+(si.offsetTop+sh.scrollTop)+"px;width:"+si.offsetWidth+"px;pointer-events:none;will-change:transform";
+ sh.appendChild(el);si.style.willChange="transform";sh.style.overflow="hidden";return{el:el,dir:dir,W:W,q:0,n:n}}
+function stPos(q0){var s=STN;if(!s)return;var si=$("sin"),q=q0<0?q0*.3:q0>1?1+(q0-1)*.3:q0;s.q=q;
+ if(s.edge){si.style.transform="translateX("+(-s.dir*s.W*q*.25)+"px)";return}
+ var m=q<=0||q>=1?0:Math.min(1,2*Math.min(q,1-q)),bp=7*m,f=bp<.05?"":"blur("+bp.toFixed(2)+"px)",o=m?String(1-.25*m):"";
+ si.style.transform="translateX("+(-s.dir*s.W*q)+"px)";s.el.style.transform="translateX("+(s.dir*s.W*(1-q))+"px)";[si,s.el].forEach(function(e){e.style.filter=f;e.style.opacity=o})}
+function stClean(){var s=STN;STN=null;var si=$("sin"),sh=$("sheet");if(s&&s.el&&s.el.parentNode)s.el.remove();si.style.transform="";si.style.filter="";si.style.opacity="";si.style.willChange="";sh.style.overflow=""}
+function stTween(from,to,ms,done){var t0=performance.now();function f(){var k=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-k,3);stPos(from+(to-from)*e);if(k<1)requestAnimationFrame(f);else done()}requestAnimationFrame(f)}
+function stFin(go){var s=STN;STG=true;stTween(s.q,go?1:0,go?260:300,function(){var n=s.n;stClean();STG=false;if(go&&!s.edge){openStock(STL[n]);$("sheet").scrollTop=0}})}
+function stGo(dir){var n=STL.indexOf(SEL)+dir;if(n<0||n>=STL.length||STG)return;if(RM()||dsk()){openStock(STL[n]);$("sheet").scrollTop=0;return}STN=stMk(dir);if(!STN)return;if(STN.edge){stClean();return}stFin(true)}
 document.addEventListener("touchstart",function(e){STS={on:false};if(e.touches.length!=1||!stOk())return;var t=e.target;if(!t.closest||!t.closest("#sheet"))return;if(t.closest("input,select,textarea,#chsv,.rg,.rngb,.chs,.frm,.aef,.cfld"))return;var x=e.touches[0].clientX,iw=document.documentElement.clientWidth;if(x<24||x>iw-24)return;
  for(var n=t;n&&n!==document.body&&n.nodeType==1;n=n.parentElement){if(n.scrollWidth>n.clientWidth+2){var o=getComputedStyle(n).overflowX;if(o=="auto"||o=="scroll")return}}
  STS={on:true,mode:0,x:x,y:e.touches[0].clientY,t:Date.now(),vx:0,lx:x,lt:performance.now(),dx:0}},{passive:true});
-document.addEventListener("touchmove",function(e){var d=STS;if(!d.on||d.mode>=2||!stOk())return;var c=e.touches[0],mx=c.clientX-d.x,my=c.clientY-d.y,now=performance.now(),sh=$("sheet");
- if(d.mode==0){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){if(RM()){d.mode=3;return}d.mode=1;sh.classList.remove("swa");sh.classList.add("swp");d.lx=c.clientX;d.lt=now}else{if(Math.abs(my)>10)d.mode=2;return}}
- if(d.mode!=1)return;if(e.cancelable)e.preventDefault();
- d.vx=d.vx*.5+.5*((c.clientX-d.lx)/Math.max(1,now-d.lt));d.lx=c.clientX;d.lt=now;
- var i=STL.indexOf(SEL),lim=(mx>0&&i<=0)||(mx<0&&i>=STL.length-1);d.dx=lim?mx*.25:mx;sh.style.setProperty("--sx",d.dx+"px")},{passive:false});
-function stUp(e,cancel){var d=STS;STS={on:false};if(!d.on)return;var sh=$("sheet"),W=document.documentElement.clientWidth;
+document.addEventListener("touchmove",function(e){var d=STS;if(!d.on||d.mode>=2||STG||!stOk()&&d.mode!=1)return;var c=e.touches[0],mx=c.clientX-d.x,my=c.clientY-d.y,now=performance.now();
+ if(d.mode==0){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){if(RM()){d.mode=3;return}d.mode=1;STN=stMk(mx<0?1:-1);d.lx=c.clientX;d.lt=now;d.vx=0;if(e.cancelable)e.preventDefault();stPos(-mx*STN.dir/STN.W);return}else{if(Math.abs(my)>10)d.mode=2;return}}
+ if(d.mode!=1||!STN)return;if(e.cancelable)e.preventDefault();
+ d.vx=d.vx*.5+.5*((c.clientX-d.lx)/Math.max(1,now-d.lt));d.lx=c.clientX;d.lt=now;d.dx=mx;stPos(-mx*STN.dir/STN.W)},{passive:false});
+function stUp(e,cancel){var d=STS;STS={on:false};if(!d.on)return;
  if(d.mode==3){var c=e.changedTouches&&e.changedTouches[0];if(!c||cancel)return;var dx=c.clientX-d.x,dy=c.clientY-d.y;if(Date.now()-d.t>700||Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.7)return;stGo(dx<0?1:-1);return}
- if(d.mode!=1)return;var dir=d.dx<0?1:-1,n=STL.indexOf(SEL)+dir,go=!cancel&&n>=0&&n<STL.length&&(Math.abs(d.dx)>W*.3||(Math.abs(d.vx)>.45&&Math.abs(d.dx)>24));
- if(go){stGo(dir,d.dx);return}
- sh.classList.add("swa");sh.style.setProperty("--sx","0px");setTimeout(function(){if(!STG)stClear(sh)},270)}
+ if(d.mode!=1||!STN)return;var s=STN,tw=-d.vx*s.dir,go=!cancel&&!s.edge&&(s.q>.42||(tw>.45&&s.q>.08));stFin(go)}
 document.addEventListener("touchend",function(e){stUp(e,false)},{passive:true});document.addEventListener("touchcancel",function(e){stUp(e,true)},{passive:true});
 document.addEventListener("keydown",function(e){if((e.key!="ArrowLeft"&&e.key!="ArrowRight")||e.metaKey||e.ctrlKey||e.altKey)return;var a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;if(!SEL||$("sheet").hidden||$("sheet2").hidden==false||TE||AE||$("pinov")||STL.length<2||STL.indexOf(SEL)<0||STG)return;stGo(e.key=="ArrowRight"?1:-1)});
 /* ===== text size + add position ===== */
@@ -1496,7 +1503,7 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-24 21:40";
+var APPV="2026-12-24 22:55";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+APPV+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 function updCheck(){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
  fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var x=/var APPV="([^"]+)"/.exec(t),l2=$("appl"),m2=$("updm"),g2=document.querySelector('[data-upd="go"]');if(!l2)return;if(!x){l2.textContent="unknown";if(m2)m2.textContent="Could not read the live file's version.";return}
@@ -1575,7 +1582,7 @@ html[data-d-numbers] .bgv .bn{transition:color 1.1s var(--e-out)}
 #d-menu.d-in .d-pop{opacity:1;transform:none}
 #d-menu .d-h{padding:8px 12px 6px;font-size:12px;font-weight:600;color:var(--mu)}
 #d-menu .d-pop button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border-radius:11px;font-weight:600;font-size:15px;text-align:left}
-#d-menu .d-pop button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#d-menu .d-sep{height:1px;background:var(--ln);margin:4px 6px}#d-menu .d-pop button.d-dn{color:var(--dn)}#d-menu .d-pop button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 /* Labs card */
 .d-labs .cfsw{margin-top:12px}.d-labs select{min-height:36px;width:auto;padding-right:30px}
 @media (prefers-reduced-motion:reduce){#d-menu .d-bd2,#d-menu .d-pop,.d-brief .d-bd,.d-brief .d-chev{transition:none!important}}
@@ -1703,10 +1710,14 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 
 /* ---------- P7 row menu (long-press a holding, or right-click on desktop) ---------- */
 var LP={t:0,x:0,y:0,row:null,at:0};
+function nhAct(k,sym){var u=String(sym).toUpperCase(),t=tOf(u);if(!t)return;var i=S.t.indexOf(t),nm=strip(t.sym),tr=t.pos&&t.pos.trades&&t.pos.trades.length,al=(t.ls||[]).filter(function(x){return x.on}).length;
+ if(k=="del"){if(!confirm("Delete "+nm+"? Its trades and alert rules are removed too."))return;S.t.splice(i,1);if(SEL&&SEL.toUpperCase()==u)closeStock();toast("Deleted "+nm+".");render();pillUI();return}
+ if((tr||al)&&!confirm("Move "+nm+" to your watchlist? Its "+(tr?tr+" trade"+(tr==1?"":"s")+(al?" and ":""):"")+(al?al+" alert rule"+(al==1?"":"s"):"")+" will be removed."))return;
+ wlFix();S.t.splice(i,1);if(S.wl.map(function(x){return String(x).toUpperCase()}).indexOf(u)<0)S.wl.push(t.sym);toast("Moved "+nm+" to your watchlist.");render();pillUI()}
 function dmClose(){var m=document.getElementById("d-menu");if(!m)return;m.classList.remove("d-in");setTimeout(function(){if(m.parentNode)m.remove()},rm()?0:200)}
 function dmOpen(row,x,y){var sym=row.dataset.stock;dmClose();LP.at=Date.now();LP.fresh=true;var m=document.createElement("div");m.id="d-menu";m.setAttribute("role","presentation");
- var items=[["open","Open",""],["trade","Add trade",""],["alert","New alert",""],["copy","Copy ticker",""]];
- m.innerHTML='<div class="d-bd2" data-d-m="x"></div><div class="d-pop" role="menu" aria-label="Actions for '+esc(strip(sym))+'"><div class="d-h">'+esc(strip(sym))+'</div>'+items.map(function(i){return'<button type="button" role="menuitem" data-d-m="'+i[0]+'">'+i[1]+'</button>'}).join("")+'</div>';
+ var nh=row.dataset.nh=="1",items=nh?[["open","Open",""],["trade","Add trade",""],["alert","Add alert",""],["wl","Move to watchlist",""],["del","Delete",""]]:[["open","Open",""],["trade","Add trade",""],["alert","New alert",""],["copy","Copy ticker",""]];
+ m.innerHTML='<div class="d-bd2" data-d-m="x"></div><div class="d-pop" role="menu" aria-label="Actions for '+esc(strip(sym))+'"><div class="d-h">'+esc(strip(sym))+(nh?' · Not holding yet':'')+'</div>'+items.map(function(i){return(i[0]=="del"?'<div class="d-sep"></div>':'')+'<button type="button" role="menuitem" data-d-m="'+i[0]+'"'+(i[0]=="del"?' class="d-dn"':'')+'>'+i[1]+'</button>'}).join("")+'</div>';
  document.body.appendChild(m);var pop=m.querySelector(".d-pop"),W=innerWidth,H=innerHeight,pw=224,ph=pop.offsetHeight,r=row.getBoundingClientRect();
  var left=Math.max(12,Math.min(W-pw-12,x-pw/2)),top=r.bottom+8;if(top+ph>H-16)top=Math.max(12,r.top-ph-8);
  pop.style.left=left+"px";pop.style.top=top+"px";pop.style.setProperty("--ox",(x-left)+"px");pop.style.setProperty("--oy",top>r.top?"0":"100%");
@@ -1717,7 +1728,7 @@ document.addEventListener("touchmove",function(e){if(!LP.row)return;var t=e.touc
 document.addEventListener("contextmenu",function(e){if(!on("rowMenu"))return;var r=e.target.closest&&e.target.closest(".hrw[data-stock]");if(!r)return;e.preventDefault();dmOpen(r,e.clientX,e.clientY)});
 document.addEventListener("click",function(e){if(Date.now()-LP.at<700&&e.target.closest&&e.target.closest(".hrw[data-stock]")){e.stopImmediatePropagation();e.preventDefault();return}
  var b=e.target.closest&&e.target.closest("[data-d-m]");if(!b)return;e.stopImmediatePropagation();var m=document.getElementById("d-menu"),sym=m&&m.dataset.sym,k=b.dataset.dM;if(k=="x"&&Date.now()-LP.at<450)return;dmClose();if(k=="x"||!sym)return;
- setTimeout(function(){if(k=="open")openStock(sym);else if(k=="trade"){openStock(sym);teOpen("trade",-1)}else if(k=="alert"){openStock(sym);aeOpen("")}else if(k=="copy"){try{navigator.clipboard.writeText(strip(sym));toast("Copied "+strip(sym))}catch(x){toast("Could not copy")}}},rm()?0:60)},true);
+ setTimeout(function(){if(k=="open")openStock(sym);else if(k=="trade"){openStock(sym);teOpen("trade",-1)}else if(k=="alert"){openStock(sym);aeOpen("")}else if(k=="copy"){try{navigator.clipboard.writeText(strip(sym));toast("Copied "+strip(sym))}catch(x){toast("Could not copy")}}else if(k=="wl"||k=="del"){nhAct(k,sym)}},rm()?0:60)},true);
 document.addEventListener("keydown",function(e){if(e.key=="Escape")dmClose()});
 
 /* ---------- P8 drag the stock sheet down to close ---------- */
