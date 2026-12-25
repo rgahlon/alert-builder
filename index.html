@@ -1440,10 +1440,10 @@ function stGrp(r){return TAB=="w"?"w":r.dataset.nh=="1"?"n":"h"}
 function stList(sym){var u=String(sym||"").toUpperCase(),rows=Array.prototype.slice.call(document.querySelectorAll("#view [data-stock]")),g=null,a=[];rows.forEach(function(r){if(g==null&&String(r.dataset.stock).toUpperCase()==u)g=stGrp(r)});if(g==null)return[];rows.forEach(function(r){if(stGrp(r)!=g)return;var y=String(r.dataset.stock).toUpperCase();if(a.indexOf(y)<0)a.push(y)});return a}
 function stOk(){return!STG&&!!SEL&&!$("sheet").hidden&&$("sheet2").hidden&&!TE&&!AE&&UNL!="s"&&!dsk()&&!$("pinov")&&!document.getElementById("d-menu")&&STL.length>1&&STL.indexOf(SEL)>=0}
 var STN=null;
-function stMk(dir){var n=STL.indexOf(SEL)+dir,sh=$("sheet"),si=$("sin"),W=document.documentElement.clientWidth;if(n<0||n>=STL.length)return{edge:true,dir:dir,W:W,q:0,n:-1};var r,c0=CHD;try{r=stHtml(STL[n])}finally{CHD=c0}if(!r)return{edge:true,dir:dir,W:W,q:0,n:-1};
+function stMk(dir){var n=STL.indexOf(SEL)+dir,sh=$("sheet"),si=$("sin"),pb=document.createElement("div");pb.style.cssText="position:fixed;left:0;right:0;top:0;height:0;visibility:hidden;pointer-events:none";document.body.appendChild(pb);var W=pb.offsetWidth||document.documentElement.clientWidth;pb.remove();var V=window.innerWidth||document.documentElement.clientWidth;if(n<0||n>=STL.length)return{edge:true,dir:dir,W:W,V:V,q:0,n:-1};var r,c0=CHD;try{r=stHtml(STL[n])}finally{CHD=c0}if(!r)return{edge:true,dir:dir,W:W,V:V,q:0,n:-1};
  var el=document.createElement("div");el.className="in stn";el.setAttribute("aria-hidden","true");el.innerHTML=r.o.replace(/ id="/g,' data-i="').replace(/ for="/g,' data-f="');
  el.style.cssText="position:absolute;left:"+si.offsetLeft+"px;top:"+(si.offsetTop+sh.scrollTop)+"px;width:"+si.offsetWidth+"px;pointer-events:none;will-change:transform";
- sh.appendChild(el);si.style.willChange="transform";sh.style.overflow="hidden";return{el:el,dir:dir,W:W,q:0,n:n}}
+ sh.appendChild(el);si.style.willChange="transform";sh.style.overflow="hidden";return{el:el,dir:dir,W:W,V:V,q:0,n:n}}
 function stPos(q0){var s=STN;if(!s)return;var si=$("sin"),q=q0<0?q0*.3:q0>1?1+(q0-1)*.3:q0;s.q=q;
  if(s.edge){si.style.transform="translateX("+(-s.dir*s.W*q*.25)+"px)";return}
  var m=q<=0||q>=1?0:Math.min(1,2*Math.min(q,1-q)),bp=7*m,f=bp<.05?"":"blur("+bp.toFixed(2)+"px)",o=m?String(1-.25*m):"";
@@ -1456,9 +1456,9 @@ document.addEventListener("touchstart",function(e){STS={on:false};if(e.touches.l
  for(var n=t;n&&n!==document.body&&n.nodeType==1;n=n.parentElement){if(n.scrollWidth>n.clientWidth+2){var o=getComputedStyle(n).overflowX;if(o=="auto"||o=="scroll")return}}
  STS={on:true,mode:0,x:x,y:e.touches[0].clientY,t:Date.now(),vx:0,lx:x,lt:performance.now(),dx:0}},{passive:true});
 document.addEventListener("touchmove",function(e){var d=STS;if(!d.on||d.mode>=2||STG||!stOk()&&d.mode!=1)return;var c=e.touches[0],mx=c.clientX-d.x,my=c.clientY-d.y,now=performance.now();
- if(d.mode==0){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){if(RM()){d.mode=3;return}d.mode=1;STN=stMk(mx<0?1:-1);d.lx=c.clientX;d.lt=now;d.vx=0;if(e.cancelable)e.preventDefault();stPos(-mx*STN.dir/STN.W);return}else{if(Math.abs(my)>10)d.mode=2;return}}
+ if(d.mode==0){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){if(RM()){d.mode=3;return}d.mode=1;STN=stMk(mx<0?1:-1);d.lx=c.clientX;d.lt=now;d.vx=0;if(e.cancelable)e.preventDefault();stPos(-mx*STN.dir/STN.V);return}else{if(Math.abs(my)>10)d.mode=2;return}}
  if(d.mode!=1||!STN)return;if(e.cancelable)e.preventDefault();
- d.vx=d.vx*.5+.5*((c.clientX-d.lx)/Math.max(1,now-d.lt));d.lx=c.clientX;d.lt=now;d.dx=mx;stPos(-mx*STN.dir/STN.W)},{passive:false});
+ d.vx=d.vx*.5+.5*((c.clientX-d.lx)/Math.max(1,now-d.lt));d.lx=c.clientX;d.lt=now;d.dx=mx;stPos(-mx*STN.dir/STN.V)},{passive:false});
 function stUp(e,cancel){var d=STS;STS={on:false};if(!d.on)return;
  if(d.mode==3){var c=e.changedTouches&&e.changedTouches[0];if(!c||cancel)return;var dx=c.clientX-d.x,dy=c.clientY-d.y;if(Date.now()-d.t>700||Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.7)return;stGo(dx<0?1:-1);return}
  if(d.mode!=1||!STN)return;var s=STN,tw=-d.vx*s.dir,go=!cancel&&!s.edge&&(s.q>.42||(tw>.45&&s.q>.08));stFin(go)}
@@ -1503,7 +1503,7 @@ document.addEventListener("click",function(e){var m=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pinchg]");if(!b)return;e.preventDefault();pinPad(pinAskStep("Change PIN","Enter your current PIN.",function(){return{next:pinNewStep(function(){toast("PIN changed.")})}}),pinUI,pinUI)});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hv]");if(!b||!HIDV||!pinOn())return;e.stopImmediatePropagation();e.preventDefault();pinAsk(pinUnhide)},true);
 /* ---------- app version + update check ---------- */
-var APPV="2026-12-24 22:55";
+var APPV="2026-12-24 23:30";
 function updCard(){return'<div class="card"><h2>App version</h2><div class="mu sm" style="margin-top:6px">This copy: <b id="appv">'+APPV+'</b></div><div class="mu sm" style="margin-top:4px">Live file: <b id="appl">checking...</b></div><div id="updm" class="mu sm" role="status" aria-live="polite" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn g sm2" type="button" data-upd="chk">Check for update</button><button class="btn sm2" type="button" data-upd="go" hidden>Reload</button></div></div>'}
 function updCheck(){var m=$("updm"),l=$("appl"),go=document.querySelector('[data-upd="go"]');if(!l)return;if(go)go.hidden=true;l.textContent="checking...";if(m)m.textContent="";
  fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var x=/var APPV="([^"]+)"/.exec(t),l2=$("appl"),m2=$("updm"),g2=document.querySelector('[data-upd="go"]');if(!l2)return;if(!x){l2.textContent="unknown";if(m2)m2.textContent="Could not read the live file's version.";return}
