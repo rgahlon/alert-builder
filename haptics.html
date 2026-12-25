@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Haptics test</title>
+<meta name="claude:search" content="Phone test page for haptic feedback in a web app. Tap buttons to feel different tick patterns (light, medium, heavy, success) and drag across a row of dots to feel a tick on every step, like the iPhone Home Screen page control. Plain dark utility page.">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#14161c;--mu:#6a7080;--ln:#dfe2ea;--ac:#2f6df6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b23;--ink:#e8ebf2;--mu:#8e96a8;--ln:#262c38;--ac:#5b9cff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1{font-size:22px;margin:0 0 4px}p{color:var(--mu);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 4px}.card p{font-size:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:var(--ac);color:#fff;min-height:48px;-webkit-tap-highlight-color:transparent}
+button.alt{background:var(--bg);color:var(--ink);border:1px solid var(--ln)}
+.hid{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.pc{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin:6px auto 0;display:flex;align-items:center;justify-content:center;gap:9px;height:44px;width:200px;border-radius:22px;background:var(--bg);border:1px solid var(--ln)}
+.pc i{width:8px;height:8px;border-radius:50%;background:var(--mu);opacity:.4;transition:all .12s}.pc i.on{background:var(--ink);opacity:1;transform:scale(1.25)}
+#lab{text-align:center;font-weight:700;margin-top:10px;min-height:22px}
+#st{font-size:13px;color:var(--mu);margin-top:6px}
+</style></head><body>
+<h1>Haptics test</h1><p>Hold the phone normally and press each one. Tell me which ones you feel. Turn your phone's silent switch and Low Power Mode off first, and make sure Settings, Sounds and Haptics, System Haptics is on.</p>
+<label class="hid" id="hl"><input type="checkbox" switch id="hs"></label>
+<div class="card"><h2>1. Single ticks</h2><p>One tap each. The three differ only in how many quick ticks they fire.</p>
+<div class="row"><button data-p="1">Light</button><button data-p="2">Medium</button><button data-p="3">Heavy</button><button data-p="s" class="alt">Success</button></div></div>
+<div class="card"><h2>2. Tick when you touch</h2><p>Fires the moment your finger lands, like touching the page dots.</p>
+<div class="row"><button id="dn" class="alt">Touch me (tick on touch down)</button></div></div>
+<div class="card"><h2>3. Scrub tick</h2><p>Drag your finger slowly across the dots. It should tick each time the highlight moves to the next dot, like the iPhone Home Screen page control.</p>
+<div class="pc" id="pc"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="lab">Page 1 of 6</div></div>
+<div class="card"><h2>4. Fast ticks</h2><p>Ten ticks in a row, 60 ms apart. Shows whether quick repeats get dropped.</p>
+<div class="row"><button id="fast">Fire 10 ticks</button></div><div id="st"></div></div>
+<script>
+var hl=document.getElementById("hl"),st=document.getElementById("st");
+function tick(){try{hl.click()}catch(e){}if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}
+function burst(n,gap){tick();for(var i=1;i<n;i++)setTimeout(tick,i*gap)}
+document.querySelectorAll("[data-p]").forEach(function(b){b.addEventListener("click",function(){var p=b.dataset.p;if(p=="s"){tick();setTimeout(tick,90);setTimeout(function(){tick();tick()},300)}else burst(+p,45)})});
+document.getElementById("dn").addEventListener("touchstart",tick,{passive:true});
+var pc=document.getElementById("pc"),dots=pc.querySelectorAll("i"),cur=-1,lab=document.getElementById("lab");
+function at(x){var r=pc.getBoundingClientRect(),k=Math.round((x-r.left-r.width*0.5+ (dots.length-1)*8.5)/17);return Math.max(0,Math.min(dots.length-1,k))}
+function setP(k){if(k==cur)return;cur=k;dots.forEach(function(d,i){d.classList.toggle("on",i==k)});lab.textContent="Page "+(k+1)+" of "+dots.length;tick()}
+pc.addEventListener("pointerdown",function(e){pc.setPointerCapture(e.pointerId);setP(at(e.clientX))});
+pc.addEventListener("pointermove",function(e){if(e.buttons||e.pointerType=="touch")setP(at(e.clientX))});
+document.getElementById("fast").addEventListener("click",function(){var n=0,t=setInterval(function(){tick();if(++n>=10){clearInterval(t);st.textContent="Done. How many did you feel?"}},60)});
+st.textContent=("vibrate" in navigator?"This browser also supports the standard vibrate call. ":"This browser has no standard vibrate call (normal on iPhone). ")+"Using the hidden switch trick.";
+</script></body></html>
